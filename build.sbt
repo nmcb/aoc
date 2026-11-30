@@ -41,21 +41,22 @@ ThisBuild / Test / javaOptions ++= Seq(
 Global / onChangedBuildSource  := ReloadOnSourceChanges
 
 
-lazy val input   = project.in(file("input"))
-lazy val nmcb    = project.in(file("nmcb"))
-lazy val aoc2015 = project.in(file("2015")).dependsOn(input, nmcb)
-lazy val aoc2016 = project.in(file("2016")).dependsOn(input, nmcb)
-lazy val aoc2017 = project.in(file("2017")).dependsOn(input, nmcb)
-lazy val aoc2018 = project.in(file("2018")).dependsOn(input, nmcb)
-lazy val aoc2019 = project.in(file("2019")).dependsOn(input, nmcb)
-lazy val aoc2020 = project.in(file("2020")).dependsOn(input, nmcb)
-lazy val aoc2021 = project.in(file("2021")).dependsOn(input, nmcb)
-lazy val aoc2022 = project.in(file("2022")).dependsOn(input, nmcb)
-lazy val aoc2023 = project.in(file("2023")).dependsOn(input, nmcb)
-lazy val aoc2024 = project.in(file("2024")).dependsOn(input, nmcb)
-lazy val aoc2025 = project.in(file("2025")).dependsOn(input, nmcb)
+val input   = project.in(file("input"))
+val nmcb    = project.in(file("nmcb"))
+val aoc2015 = project.in(file("2015")).dependsOn(input, nmcb)
+val aoc2016 = project.in(file("2016")).dependsOn(input, nmcb)
+val aoc2017 = project.in(file("2017")).dependsOn(input, nmcb)
+val aoc2018 = project.in(file("2018")).dependsOn(input, nmcb)
+val aoc2019 = project.in(file("2019")).dependsOn(input, nmcb)
+val aoc2020 = project.in(file("2020")).dependsOn(input, nmcb)
+val aoc2021 = project.in(file("2021")).dependsOn(input, nmcb)
+val aoc2022 = project.in(file("2022")).dependsOn(input, nmcb)
+val aoc2023 = project.in(file("2023")).dependsOn(input, nmcb)
+val aoc2024 = project.in(file("2024")).dependsOn(input, nmcb)
+val aoc2025 = project.in(file("2025")).dependsOn(input, nmcb)
+val aoc2026 = project.in(file("2026")).dependsOn(input, nmcb)
 
-lazy val aoc = (project in file("."))
+val aoc = (project in file("."))
   .aggregate(
     nmcb,
     aoc2015,
@@ -68,5 +69,6 @@ lazy val aoc = (project in file("."))
     aoc2022,
     aoc2023,
     aoc2024,
-    aoc2025
+    aoc2025,
+    aoc2026
   )
