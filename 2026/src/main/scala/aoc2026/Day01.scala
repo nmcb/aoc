@@ -6,6 +6,8 @@ import nmcb.predef.*
 object Day01 extends AoC:
 
   /**
+   * Part 1:
+   *
    * All of the crates, tanks, boxes, and bins are labeled with the ID number of the type of thing they contain;
    * the Elves have even found a list of each container's ID number (your puzzle input) for you to reference.
    *
@@ -55,6 +57,8 @@ object Day01 extends AoC:
   override lazy val answer1: Int = counts.takeRight(3).map(_.left).product
 
   /**
+   * Part 2:
+   *
    * This time, you'll need to identify the three least common IDs in the list. In the example list above, the three
    * least common IDs are 45, 78, and 55; these multiply together to produce 193050.
    *
