@@ -1,27 +1,64 @@
 package aoc2026
 
 import nmcb.*
+import nmcb.predef.*
 
 object Day01 extends AoC:
 
-  def cyclesHundred(step: Int): Boolean =
-    step % 100 == 0
+  /**
+   * All of the crates, tanks, boxes, and bins are labeled with the ID number of the type of thing they contain;
+   * the Elves have even found a list of each container's ID number (your puzzle input) for you to reference.
+   *
+   * Unfortunately, although there was clearly a careful inventory management system at work here once, those records
+   * seem to have been lost, and so nobody remembers what each ID actually means.
+   *
+   * You approach a group of Elves searching for the contraptions, gizmos, and apparatuses. They have had no luck
+   * searching through the hundreds of crates, but one of the Elves seems to recall that they used to have a lot of
+   * apparatuses and gizmos and contraptions.
+   *
+   * Maybe there's a faster way to find what they're looking for: identify the three most common IDs in the list.
+   *
+   * For example:
+   *
+   * 57
+   * 57
+   * 55
+   * 57
+   * 76
+   * 78
+   * 57
+   * 45
+   * 43
+   * 78
+   * 43
+   * 76
+   * 43
+   * 78
+   * 57
+   * 45
+   * 57
+   * 76
+   * 43
+   * 43
+   * 76
+   *
+   * In this list, the three most common IDs are 76, 57, and 43. Surely, these are the IDs for the gizmos, contraptions,
+   * and apparatuses! (Multiplying these IDs together gives 186276.)
+   *
+   * Analyse your list of IDs. What do you get if you multiply together the three IDs which appear most often?
+   */
 
-  def solve1(input: Vector[String]): Int =
-    input
-      .scanLeft(50): (last, rotation) =>
-        rotation match
-          case s"R$count" => last + count.toInt
-          case s"L$count" => last - count.toInt
-      .count(cyclesHundred)
+  type Id = Int
 
-  def solve2(input: Vector[String]): Int =
-    input
-      .flatMap:
-        case s"R$count" => Vector.fill(count.toInt)(1)
-        case s"L$count" => Vector.fill(count.toInt)(-1)
-      .scanLeft(50)(_ + _)
-      .count(cyclesHundred)
+  val counts: Vector[(Id, Int)] = lines.map(_.toInt).elementCount[Int].sortBy(_.right)
 
-  override lazy val answer1: Int = solve1(lines)
-  override lazy val answer2: Int = solve2(lines)
+  override lazy val answer1: Int = counts.takeRight(3).map(_.left).product
+
+  /**
+   * This time, you'll need to identify the three least common IDs in the list. In the example list above, the three
+   * least common IDs are 45, 78, and 55; these multiply together to produce 193050.
+   *
+   * Analyse your list of IDs again. What do you get if you multiply together the three IDs which appear least often?
+   */
+
+  override lazy val answer2: Int = counts.take(3).map(_.left).product
