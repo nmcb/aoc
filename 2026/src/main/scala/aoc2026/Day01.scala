@@ -8,17 +8,21 @@ object Day01 extends AoC:
   /**
    * Part 1:
    *
-   * All of the crates, tanks, boxes, and bins are labeled with the ID number of the type of thing they contain;
-   * the Elves have even found a list of each container's ID number (your puzzle input) for you to reference.
+   * All of the crates, tanks, boxes, and bins are labelled with the ID number
+   * of the type of thing they contain; the Elves have even found a list of
+   * each container's ID number (your puzzle input) for you to reference.
    *
-   * Unfortunately, although there was clearly a careful inventory management system at work here once, those records
-   * seem to have been lost, and so nobody remembers what each ID actually means.
+   * Unfortunately, although there was clearly a careful inventory management
+   * system at work here once, those records seem to have been lost, and so
+   * nobody remembers what each ID actually means.
    *
-   * You approach a group of Elves searching for the contraptions, gizmos, and apparatuses. They have had no luck
-   * searching through the hundreds of crates, but one of the Elves seems to recall that they used to have a lot of
-   * apparatuses and gizmos and contraptions.
+   * You approach a group of Elves searching for the contraptions, gizmos, and
+   * apparatuses. They have had no luck searching through the hundreds of
+   * crates, but one of the Elves seems to recall that they used to have a lot
+   * of apparatuses and gizmos and contraptions.
    *
-   * Maybe there's a faster way to find what they're looking for: identify the three most common IDs in the list.
+   * Maybe there's a faster way to find what they're looking for: identify the
+   * three most common IDs in the list.
    *
    * For example:
    *
@@ -44,10 +48,12 @@ object Day01 extends AoC:
    * 43
    * 76
    *
-   * In this list, the three most common IDs are 76, 57, and 43. Surely, these are the IDs for the gizmos, contraptions,
-   * and apparatuses! (Multiplying these IDs together gives 186276.)
+   * In this list, the three most common IDs are 76, 57, and 43. Surely, these
+   * are the IDs for the gizmos, contraptions, and apparatuses! (Multiplying
+   * these IDs together gives 186276.)
    *
-   * Analyse your list of IDs. What do you get if you multiply together the three IDs which appear most often?
+   * Analyse your list of IDs. What do you get if you multiply together the
+   * three IDs which appear most often?
    */
 
   type Id = Int
@@ -59,10 +65,12 @@ object Day01 extends AoC:
   /**
    * Part 2:
    *
-   * This time, you'll need to identify the three least common IDs in the list. In the example list above, the three
-   * least common IDs are 45, 78, and 55; these multiply together to produce 193050.
+   * This time, you'll need to identify the three least common IDs in the list.
+   * In the example list above, the three least common IDs are 45, 78, and 55;
+   * these multiply together to produce 193050.
    *
-   * Analyse your list of IDs again. What do you get if you multiply together the three IDs which appear least often?
+   * Analyse your list of IDs again. What do you get if you multiply together
+   * the three IDs which appear least often?
    */
 
   override lazy val answer2: Int = counts.take(3).map(_.left).product
