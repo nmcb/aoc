@@ -64,13 +64,14 @@ object Day02 extends AoC:
    * waypoint, what distance would the program cause the robot to travel?
    */
 
+  val  Pattern  = "roygbv"
   type Waypoint = Char
   type Position = LazyList[Waypoint]
 
   extension (position: Position)
 
     def stepsTo(waypoint: Waypoint): Int =
-      if position.head == waypoint then 6 else position.indexOf(waypoint)
+      if position.head == waypoint then Pattern.length else position.indexOf(waypoint)
 
   case class Robot(position: Position, totalDistance: Int):
 
@@ -79,10 +80,10 @@ object Day02 extends AoC:
       val next  = position.drop(steps)
       Robot(position = next, totalDistance = totalDistance + steps)
 
-  object Robot:
-    def start: Robot = Robot(position = LazyList.continually("roygbv").flatMap(_.toSeq), totalDistance = 0)
+  val start: Robot =
+    Robot(position = LazyList.continually(Pattern).flatMap(_.toSeq), totalDistance = 0)
 
-  override lazy val answer1: Int = input.foldLeft(Robot.start)(_ travelTo _).totalDistance
+  override lazy val answer1: Int = input.foldLeft(start)(_ travelTo _).totalDistance
 
   /**
    * Part 2:
@@ -145,10 +146,10 @@ object Day02 extends AoC:
       count.keys.maxByOption(robot.position.stepsTo)
 
     @tailrec
-    def traverse(robot: Robot): Robot =
+    def travel(robot: Robot): Robot =
       bestWaypointFor(robot) match
-        case Some(waypoint) => count.updateCount(waypoint).traverse(robot.travelTo(waypoint))
+        case Some(waypoint) => count.updateCount(waypoint).travel(robot.travelTo(waypoint))
         case None           => robot
 
-  override lazy val answer2: Int = input.countElements[Int].traverse(Robot.start).totalDistance
+  override lazy val answer2: Int = input.countElements[Int].travel(start).totalDistance
 
