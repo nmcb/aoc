@@ -146,12 +146,12 @@ object Day02 extends AoC:
 
   extension (robot: Robot)
 
-    def bestWaypointFor(count: InstructionCount): Option[Waypoint] =
+    def bestWaypointFrom(count: InstructionCount): Option[Waypoint] =
       count.keys.maxByOption(robot.position.distanceTo)
 
     @tailrec
     def travel(count: InstructionCount): Robot =
-      robot.bestWaypointFor(count) match
+      robot.bestWaypointFrom(count) match
         case Some(waypoint) => robot.moveTo(waypoint).travel(count.updateCount(waypoint))
         case None           => robot
 
