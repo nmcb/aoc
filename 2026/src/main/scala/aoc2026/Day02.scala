@@ -70,20 +70,22 @@ object Day02 extends AoC:
 
   extension (position: Position)
 
-    def stepsTo(waypoint: Waypoint): Int =
+    def distanceTo(waypoint: Waypoint): Int =
       if position.head == waypoint then Pattern.length else position.indexOf(waypoint)
+
+    def travel(distance: Int): Position =
+      position.drop(distance)
 
   case class Robot(position: Position, totalDistance: Int):
 
-    infix def travelTo(waypoint: Waypoint): Robot =
-      val steps = position.stepsTo(waypoint)
-      val next  = position.drop(steps)
-      Robot(position = next, totalDistance = totalDistance + steps)
+    infix def moveTo(waypoint: Waypoint): Robot =
+      val distance = position.distanceTo(waypoint)
+      Robot(position = position.travel(distance), totalDistance = totalDistance + distance)
 
   val start: Robot =
     Robot(position = LazyList.continually(Pattern).flatMap(_.toSeq), totalDistance = 0)
 
-  override lazy val answer1: Int = input.foldLeft(start)(_ travelTo _).totalDistance
+  override lazy val answer1: Int = input.foldLeft(start)(_ moveTo _).totalDistance
 
   /**
    * Part 2:
@@ -143,12 +145,12 @@ object Day02 extends AoC:
       }
 
     def bestWaypointFor(robot: Robot): Option[Waypoint] =
-      count.keys.maxByOption(robot.position.stepsTo)
+      count.keys.maxByOption(robot.position.distanceTo)
 
     @tailrec
     def travel(robot: Robot): Robot =
       bestWaypointFor(robot) match
-        case Some(waypoint) => count.updateCount(waypoint).travel(robot.travelTo(waypoint))
+        case Some(waypoint) => count.updateCount(waypoint).travel(robot.moveTo(waypoint))
         case None           => robot
 
   override lazy val answer2: Int = input.countElements[Int].travel(start).totalDistance
