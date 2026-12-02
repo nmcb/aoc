@@ -144,14 +144,16 @@ object Day02 extends AoC:
         case None        => None
       }
 
-    def bestWaypointFor(robot: Robot): Option[Waypoint] =
+  extension (robot: Robot)
+
+    def bestWaypointFor(count: InstructionCount): Option[Waypoint] =
       count.keys.maxByOption(robot.position.distanceTo)
 
     @tailrec
-    def travel(robot: Robot): Robot =
-      bestWaypointFor(robot) match
-        case Some(waypoint) => count.updateCount(waypoint).travel(robot.moveTo(waypoint))
+    def travel(count: InstructionCount): Robot =
+      robot.bestWaypointFor(count) match
+        case Some(waypoint) => robot.moveTo(waypoint).travel(count.updateCount(waypoint))
         case None           => robot
 
-  override lazy val answer2: Int = input.countElements[Int].travel(start).totalDistance
+  override lazy val answer2: Int = start.travel(input.countElements[Int]).totalDistance
 
