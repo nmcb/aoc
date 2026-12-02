@@ -10,7 +10,7 @@ object Day02 extends AoC:
   /**
    * Part 1:
    *
-   * the robot's job is to follow a long series of colourful waypoints,
+   * A robot's job is to follow a long series of colourful waypoints,
    * automatically watering, fertilizing, and weeding as it travels.
    * The Elves are trying to figure out how far the robot's current
    * program will take it.
