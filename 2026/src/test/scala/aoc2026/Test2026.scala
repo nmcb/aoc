@@ -11,3 +11,7 @@ class Test2026 extends AnyFunSuite:
   test("Day 02: Fulminating Farmland"):
     assertResult(3582)(Day02.answer1)
     assertResult(5695)(Day02.answer2)
+
+  test("Day 03: Foggy Forest"):
+    assertResult(288)(Day03.answer1)
+    assertResult(1164)(Day03.answer2)
