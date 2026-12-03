@@ -102,7 +102,7 @@ object Day03 extends AoC:
             val dy = (p1.y - p2.y).abs
             val p3 = (p1.x, p2.y) // right-angled diagonal
             val p4 = (p2.x, p1.y)
-            dx > 0 && dx == dy && trees.contains(p3) && trees.contains(p4)
+            dx > 0 && dy > 0 && dx == dy && trees.contains(p3) && trees.contains(p4)
           case _ =>
             false
     count / 2
