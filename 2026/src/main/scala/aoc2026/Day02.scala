@@ -61,28 +61,26 @@ object Day02 extends AoC:
    * waypoint, what distance would the program cause the robot to travel?
    */
 
-  val  Pattern  = "roygbv"
   type Waypoint = Char
-  type Position = LazyList[Waypoint]
+  type Pattern  = LazyList[Waypoint]
 
-  extension (position: Position)
+  extension (pattern: Pattern)
 
     def distanceTo(waypoint: Waypoint): Int =
-      position.indexOf(waypoint) + 1
+      pattern.indexOf(waypoint) + 1
 
-    def travel(distance: Int): Position =
-      position.drop(distance)
+    def travel(distance: Int): Pattern =
+      pattern.drop(distance)
 
-  case class Robot(position: Position, totalDistance: Int):
+  case class Robot(pattern: Pattern, totalDistance: Int):
 
     infix def moveTo(waypoint: Waypoint): Robot =
-      val distance = position.distanceTo(waypoint)
-      Robot(position = position.travel(distance), totalDistance = totalDistance + distance)
+      val distance = pattern.distanceTo(waypoint)
+      Robot(pattern = pattern.travel(distance), totalDistance = totalDistance + distance)
 
-  val start: Robot =
-    Robot(position = LazyList.continually(Pattern).flatten.tail, totalDistance = 0)
+  val robot: Robot = Robot(pattern = LazyList.continually("roygbv").flatten.tail, totalDistance = 0)
 
-  override lazy val answer1: Int = input.foldLeft(start)(_ moveTo _).totalDistance
+  override lazy val answer1: Int = input.foldLeft(robot)(_ moveTo _).totalDistance
 
   /**
    * Part 2:
@@ -131,7 +129,7 @@ object Day02 extends AoC:
    * to travel?
    */
 
-  val rearrangement: Waypoint => Int = (waypoint: Waypoint) => "rvgbyo".indexOf(waypoint)
-  
-  override lazy val answer2: Int = input.sortBy(rearrangement).foldLeft(start)(_ moveTo _).totalDistance
+  val rearrangementOrder: Waypoint => Int = (waypoint: Waypoint) => "rvgbyo".indexOf(waypoint)
+
+  override lazy val answer2: Int = input.sortBy(rearrangementOrder).foldLeft(robot)(_ moveTo _).totalDistance
 
