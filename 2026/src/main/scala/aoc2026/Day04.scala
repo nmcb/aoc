@@ -76,13 +76,17 @@ object Day04 extends AoC:
    * barcode in the list. What is the total number of required instructions?
    */
 
-  def countInstructions(barcode: String): Int =
-    (1 to barcode.length).findFirst: count =>
-      (0 until count).forall: i =>
-        val chars = (i until barcode.length by count).map(barcode).toSet
-        chars.size == 1 || chars.size == 2 && chars('?')
+  extension (barcode: String)
 
-  override lazy val answer1: Long = lines.map(countInstructions).sum
+    def charsAt(start: Int, delta: Int): Set[Char] =
+      (start until barcode.length by delta).map(barcode).toSet.filterNot(_ == '?')
+
+    def countInstructions: Int =
+      (1 to barcode.length).findFirst: length =>
+        (0 until length).forall: start =>
+          barcode.charsAt(start, length).size <= 1
+
+  override lazy val answer1: Long = lines.map(_.countInstructions).sum
 
   /**
    * Part 2:
@@ -123,4 +127,4 @@ object Day04 extends AoC:
    * giant barcode?
    */
 
-  override lazy val answer2: Long = countInstructions(input.filter(_ != '\n'))
+  override lazy val answer2: Long = input.filter(_ != '\n').countInstructions
