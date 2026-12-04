@@ -1,6 +1,5 @@
 package aoc2026
 
-import aoc2026.Day04.lines
 import nmcb.*
 import nmcb.predef.*
 
@@ -76,17 +75,19 @@ object Day04 extends AoC:
    * barcode in the list. What is the total number of required instructions?
    */
 
+  type Instruction = Char
+
   extension (barcode: String)
 
-    def charsAt(start: Int, delta: Int): Set[Char] =
-      (start until barcode.length by delta).map(barcode).toSet.filterNot(_ == '?')
+    def repeatingInstructionsAt(index: Int, delta: Int): Set[Instruction] =
+      (index until barcode.length by delta).map(barcode).toSet.filterNot(_ == '?')
 
     def countInstructions: Int =
       (1 to barcode.length).findFirst: length =>
         (0 until length).forall: start =>
-          barcode.charsAt(start, length).size <= 1
+          barcode.repeatingInstructionsAt(start, length).size <= 1
 
-  override lazy val answer1: Long = lines.map(_.countInstructions).sum
+  override lazy val answer1: Int = lines.map(_.countInstructions).sum
 
   /**
    * Part 2:
@@ -127,4 +128,4 @@ object Day04 extends AoC:
    * giant barcode?
    */
 
-  override lazy val answer2: Long = input.filterNot(_ == '\n').countInstructions
+  override lazy val answer2: Int = input.filterNot(_ == '\n').countInstructions
