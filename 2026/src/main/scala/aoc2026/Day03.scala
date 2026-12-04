@@ -145,7 +145,8 @@ object Day03 extends AoC:
    * .......
    * ..#....
    *
-   * These maps each contain 6 squares (four small squares, a medium square, and a large square):
+   * These maps each contain 6 squares (four small squares, a medium square,
+   * and a large square):
    *
    * #..#..#
    * .......
