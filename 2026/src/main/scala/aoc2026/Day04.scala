@@ -127,4 +127,4 @@ object Day04 extends AoC:
    * giant barcode?
    */
 
-  override lazy val answer2: Long = input.filter(_ != '\n').countInstructions
+  override lazy val answer2: Long = input.filterNot(_ == '\n').countInstructions
