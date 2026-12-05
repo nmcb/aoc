@@ -42,6 +42,16 @@ object predef:
         .sorted
         .iterator
 
+    def possibleSeq(maxLength: Int): LazyList[Vector[A]] =
+      if maxLength <= 0 then
+        LazyList(Vector.empty)
+      else
+        for
+          init <- i.possibleSeq(maxLength - 1)
+          a    <- i
+        yield
+          init :+ a
+
     def findFirst(f: A => Boolean): A =
       i.find(a => f(a)).getOrElse(sys.error("not found"))
 
