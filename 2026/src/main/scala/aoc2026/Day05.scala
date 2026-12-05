@@ -14,11 +14,10 @@ object Day05 extends AoC:
    * fancy microwave (your puzzle input) might be any of the following,
    * where A and B are placeholders for numbers:
    *
-   * [A]: When pressed, appends A to the displayed value. (If the displayed
-   * value was 0, it is replaced with A instead.) So, if the screen currently
-   * shows 0, pushing [3] once would change the value to 3, and pushing it
-   * a second time would change the value to 33.
-   *
+   * - [A]: When pressed, appends A to the displayed value. (If the
+   *   displayed value was 0, it is replaced with A instead.) So, if the
+   *   screen currently shows 0, pushing [3] once would change the value
+   *   to 3, and pushing it a second time would change the value to 33.
    * - [*A]: When pressed, multiplies the displayed value by A. If the screen
    *   currently shows 0, pushing [*11] once would leave the value as 0; if
    *   the screen currently shows 123, pushing [*11] would change the value
@@ -85,7 +84,7 @@ object Day05 extends AoC:
    */
 
   sealed trait Button(val press: String => String)
-  case class  Val(value: String)            extends Button(press = v => v + value)
+  case class  Val(value: String)            extends Button(press = v => if v == "0" then value else v + value)
   case class  Mul(value: String)            extends Button(press = v => (v.toInt * value.toInt).toString)
   case class  Div(value: String)            extends Button(press = v => (v.toInt / value.toInt).toString)
   case class  Arr(lhs: String, rhs: String) extends Button(press = _.replace(lhs, rhs))
