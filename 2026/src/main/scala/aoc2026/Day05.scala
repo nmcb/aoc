@@ -107,7 +107,7 @@ object Day05 extends AoC:
       buttons.foldLeft("0")((v,b) => b.press(v)).toInt
 
     def possibleNumbers(maxPresses: Int): Set[Int] =
-      buttons.possibleSeq(3).map(_.pressAll).toSet
+      buttons.possibleSeq(maxPresses).map(_.pressAll).toSet
 
   override lazy val answer1: Int = buttons.possibleNumbers(maxPresses = 3).sum
 
@@ -136,14 +136,14 @@ object Day05 extends AoC:
 
   extension (buttons: Vector[Button])
 
-    def reachableNumbers: Set[Int] =
+    def reachableNumbers(maxDigits: Int): Set[Int] =
       @tailrec
       def loop(todo: Set[String], result: Set[String]): Set[Int] =
-        val next = todo.flatMap(number => buttons.map(_.press(number))).filterNot(_.length > 4)
+        val next = todo.flatMap(number => buttons.map(_.press(number))).filterNot(_.length > maxDigits)
         if next == result then
           result.map(_.toInt)
         else
           loop(next, result ++ next)
       loop(Set("0"), Set("0"))
 
-  override lazy val answer2: Int = buttons.reachableNumbers.sum
+  override lazy val answer2: Int = buttons.reachableNumbers(maxDigits = 4).sum
