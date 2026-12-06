@@ -123,8 +123,7 @@ object Day06 extends AoC:
           val transformed = transformations.foldLeft(identity[Grid[Id]])(_ andThen _)(grid)
           val lights      = transformed.elements.toMap.map(_.swap)
           val delta       = fixed.head.pos - lights(fixed.head.id)
-          val transposed  = lights.map((id, position) => id -> (position + delta))
-          when(fixed.forall(light => transposed(light.id) == light.pos))(transposed(requested))
+          when(fixed.tail.forall(light => lights(light.id) + delta == light.pos))(lights(requested) + delta)
         .findFirst(_.isDefined)
         .get
     s"${result.x},${result.y}"
