@@ -3,10 +3,8 @@ package aoc2026
 import nmcb.*
 import nmcb.predef.*
 import nmcb.pos.*
-import nmcb.Dijkstra.Result
 
 import scala.Option.when
-import scala.annotation.tailrec
 
 object Day06 extends AoC:
 
@@ -66,37 +64,25 @@ object Day06 extends AoC:
 
   type Id         = Int
   type Graph      = Map[Id, Set[Id]]
-  type Lights     = (ids: Set[Id], graph: Graph, pathsFrom: PathsFrom)
-  type DistanceTo = (Id, Int)
-  type PathsFrom  = Map[Id, Result[Id]]
   type Position   = (id: Id, pos: Pos)
 
-  extension (distanceTo: DistanceTo)
-    def id: Id        = distanceTo._1
-    def distance: Int = distanceTo._2
-
-  lazy val lights: Lights =
-    val graph: Graph =
+  lazy val graph: Graph =
       lines
         .toSet
         .flatMap:
-          case s"$id-$tos" =>
-            val wires = tos.split(',').map(to => (from = id.toInt, to = to.toInt)).toSet
-            wires ++ wires.map(wire => (from = wire.to, to = wire.from))
+          case s"$from-$tos" =>
+            val fromTo = tos.split(',').map(to => (from = from.toInt, to = to.toInt)).toSet
+            val toFrom = fromTo.map(wire => (from = wire.to, to = wire.from))
+            fromTo ++ toFrom
         .groupMap(_.from)(_.to)
 
-    val ids: Set[Id] =
-      graph.keys.toSet
+  def solve1(graph: Graph): Id =
+    val grid = Grid.fromGraph(graph)
+    val centerX = grid.sizeX / 2
+    val centerY = grid.sizeY / 2
+    grid.peek(centerX, centerY)
 
-    val pathsFrom: PathsFrom =
-      ids.map(id => id -> Dijkstra.runWithUnitDistances(id, graph)).toMap
-
-    (ids, graph, pathsFrom)
-
-  def solve1(lights: Lights): Id =
-    lights.ids.map(id => id -> lights.pathsFrom(id).distancesTo.valuesIterator.max).minBy(_.distance).id
-
-  override lazy val answer1: Int = solve1(lights)
+  override lazy val answer1: Int = solve1(graph)
 
   /**
    * Part 2:
@@ -130,46 +116,15 @@ object Day06 extends AoC:
    * of the light with ID 2026?
    */
 
-  extension (lights: Lights)
-
-    def toMatrix: Vector[Vector[Id]] =
-      val Seq(c1, c2, c3, c4) = lights.graph.filter((_, ns) => ns.size == 2).keys.toSeq
-      val nw: Id = c1
-      val se: Id = Seq(c2, c3, c4).maxBy(id => lights.pathsFrom(nw).distancesTo(id))
-      val Seq(ne: Id, sw: Id) = Seq(c2, c3, c4).filterNot(_ == se)
-
-      def nextRow(current: Vector[Id], visited: Set[Id]): Vector[Id] =
-        @tailrec
-        def loop(index: Int = 0, visited: Set[Id] = visited, result: Vector[Id] = Vector.empty): Vector[Id] =
-          if index == current.size then
-            result
-          else
-            val from      = current(index)
-            val distance1 = lights.pathsFrom(from).distancesTo.filter(_.distance == 1).keys
-            val next      = distance1.filterNot(visited.contains).head
-            loop(index + 1, visited + next, result :+ next)
-        loop()
-
-      @tailrec
-      def loop(todo: Set[Id], result: Vector[Vector[Id]], visited: Set[Id]): Vector[Vector[Id]] =
-        if todo.isEmpty then
-          result
-        else
-          val next = nextRow(result.last, visited)
-          loop(todo -- next, result :+ next, visited ++ next)
-
-      val row = lights.pathsFrom(nw).pathTo(ne).foldLeft(Vector(nw))(_ :+ _.to)
-      loop(lights.ids -- row, Vector(row), row.toSet)
-
-  def solve2(lights: Lights, fixed: Seq[Position], requested: Id): String =
-    val grid   = lights.toMatrix.toGrid
+  def solve2(graph: Graph, fixed: Seq[Position], requested: Id): String =
+    val grid   = Grid.fromGraph(graph)
     val result = Vector[Grid[Id] => Grid[Id]](identity, _.rotateCW, _.flipX, _.flipY)
         .possibleSeq(8)
-        .map: transform =>
-          val transformed = transform.foldLeft(grid)((g, t) => t(g))
+        .map: transformations =>
+          val transformed = transformations.foldLeft(identity[Grid[Id]])(_ andThen _)(grid)
           val lights      = transformed.elements.toMap.map(_.swap)
           val delta       = fixed.head.pos - lights(fixed.head.id)
-          val transposed  = lights.map((l, p) => l -> (p + delta))
+          val transposed  = lights.map((id, position) => id -> (position + delta))
           when(fixed.forall(light => transposed(light.id) == light.pos))(transposed(requested))
         .findFirst(_.isDefined)
         .get
@@ -181,4 +136,4 @@ object Day06 extends AoC:
     (id = 3, pos = (x = 56, y = 35)),
   )
 
-  override lazy val answer2: String = solve2(lights, fixedInput, 2026)
+  override lazy val answer2: String = solve2(graph, fixedInput, 2026)
