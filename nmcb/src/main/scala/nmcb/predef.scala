@@ -150,7 +150,6 @@ extension [A](graph: Map[A, Set[A]])
           val neighbours = graph(from)
           val next = neighbours.diff(visited).head
           loop(index + 1, visited + next, result :+ next)
-
       loop()
 
     @tailrec

@@ -2,8 +2,6 @@ package nmcb
 
 import pos.*
 
-import scala.annotation.tailrec
-
 case class Grid[+A](matrix: Vector[Vector[A]]):
   val sizeY: Int = matrix.size
   val sizeX: Int = matrix.maxBy(_.size).size
