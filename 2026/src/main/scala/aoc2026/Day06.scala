@@ -63,10 +63,10 @@ object Day06 extends AoC:
    */
 
   type Id         = Int
-  type Graph      = Map[Id, Set[Id]]
   type Position   = (id: Id, pos: Pos)
 
-  lazy val graph: Graph =
+  lazy val grid: Grid[Id] =
+    Grid.fromGraph(
       lines
         .toSet
         .flatMap:
@@ -75,14 +75,14 @@ object Day06 extends AoC:
             val toFrom = fromTo.map(wire => (from = wire.to, to = wire.from))
             fromTo ++ toFrom
         .groupMap(_.from)(_.to)
+    )
 
-  def solve1(graph: Graph): Id =
-    val grid = Grid.fromGraph(graph)
+  def solve1(grid: Grid[Id]): Id =
     val centerX = grid.sizeX / 2
     val centerY = grid.sizeY / 2
     grid.peek(centerX, centerY)
 
-  override lazy val answer1: Int = solve1(graph)
+  override lazy val answer1: Int = solve1(grid)
 
   /**
    * Part 2:
@@ -116,8 +116,7 @@ object Day06 extends AoC:
    * of the light with ID 2026?
    */
 
-  def solve2(graph: Graph, fixed: Seq[Position], requested: Id): String =
-    val grid   = Grid.fromGraph(graph)
+  def solve2(grid: Grid[Id], fixed: Seq[Position], requested: Id): String =
     val result = Vector[Grid[Id] => Grid[Id]](identity, _.rotateCW, _.flipX, _.flipY)
         .possibleSeq(8)
         .map: transformations =>
@@ -136,4 +135,4 @@ object Day06 extends AoC:
     (id = 3, pos = (x = 56, y = 35)),
   )
 
-  override lazy val answer2: String = solve2(graph, fixedInput, 2026)
+  override lazy val answer2: String = solve2(grid, fixedInput, 2026)
