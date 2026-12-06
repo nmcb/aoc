@@ -1,5 +1,6 @@
 package nmcb
 
+import predef.*
 import pos.*
 
 case class Grid[+A](matrix: Vector[Vector[A]]):
