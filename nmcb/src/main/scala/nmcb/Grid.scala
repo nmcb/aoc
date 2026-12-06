@@ -104,6 +104,10 @@ case class Grid[+A](matrix: Vector[Vector[A]]):
   inline def toMap[B >: A]: Map[Pos, Set[(Pos, B)]] =
     positions.map(p => p -> p.adjoint4.filter(within).map(n => n -> peek(n))).toMap
 
+extension [A](matrix: Vector[Vector[A]])
+  
+  def toGrid: Grid[A] = Grid.fromMatrix(matrix)
+
 object Grid:
   
   def empty[A]: Grid[A] =

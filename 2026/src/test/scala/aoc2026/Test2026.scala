@@ -23,3 +23,7 @@ class Test2026 extends AnyFunSuite:
   test("Day 05: Rhythmic Factory"):
     assertResult(23972)(Day05.answer1)
     assertResult(41361389)(Day05.answer2)
+
+  test("Day 06: Obscured Airfield"):
+    assertResult(1315)(Day06.answer1)
+    assertResult("33,51")(Day06.answer2)

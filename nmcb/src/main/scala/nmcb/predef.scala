@@ -32,7 +32,6 @@ object predef:
     
     def slidingPairs: Iterable[(A, A)] =
       if i.isEmpty then Iterable.empty else i.zip(i.tail)
-    
 
     def allPairs(using Ordering[(A, A)]): Iterator[(A, A)] =
       i.tails
