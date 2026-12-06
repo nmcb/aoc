@@ -131,3 +131,35 @@ object predef:
   
     infix def lcm(b: Long): Long =
       a * b / (a gcd b)
+
+extension [A](graph: Map[A, Set[A]])
+
+  def toMatrix(using CanEqual[A, A]): Vector[Vector[A]] =
+    val Seq(c1, c2, c3, c4) = graph.filter((_, ns) => ns.size == 2).keys.toSeq
+    val nw: A = c1
+    val se: A = Seq(c2, c3, c4).maxBy(id => Dijkstra.runWithUnitDistances(nw, graph).pathTo(id).size)
+    val Seq(ne: A, sw: A) = Seq(c2, c3, c4).filterNot(_ == se)
+
+    def nextRow(current: Vector[A], visited: Set[A]): Vector[A] =
+      @tailrec
+      def loop(index: Int = 0, visited: Set[A] = visited, result: Vector[A] = Vector.empty): Vector[A] =
+        if index == current.size then
+          result
+        else
+          val from = current(index)
+          val neighbours = graph(from)
+          val next = neighbours.diff(visited).head
+          loop(index + 1, visited + next, result :+ next)
+
+      loop()
+
+    @tailrec
+    def loop(todo: Set[A], result: Vector[Vector[A]], visited: Set[A]): Vector[Vector[A]] =
+      if todo.isEmpty then
+        result
+      else
+        val next = nextRow(result.last, visited)
+        loop(todo -- next, result :+ next, visited ++ next)
+
+    val row = Dijkstra.runWithUnitDistances(nw, graph).pathTo(ne).foldLeft(Vector(nw))(_ :+ _.to)
+    loop(graph.keys.toSet -- row, Vector(row), row.toSet)
