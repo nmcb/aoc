@@ -159,3 +159,131 @@ object Day07 extends AoC:
     result
 
   override lazy val answer2: String = solve2(instructions, name = "X")
+
+  assert(answer1 == solve2(instructions, "SHOVEL"))
+
+  /**
+   * Additionally I did some research on how to solve this without Z3:
+   *
+   * The algorithm Gauss-Jordan Elimination to Reduced Row Echelon Form (RREF).
+   *
+   * Lines below were generated from the Z3 implementation using Claude Fable 5.2.
+   */
+
+  // Exact rational numbers to match Z3's RealExpr precision
+  case class Rational(num: BigInt, den: BigInt = 1) derives CanEqual:
+    require(den != 0, "Denominator cannot be zero")
+    private val g = num.gcd(den) * (if den < 0 then -1 else 1)
+    val n: BigInt = num / g
+    val d: BigInt = den / g
+
+    def +(o: Rational): Rational = Rational(n * o.d + o.n * d, d * o.d)
+
+    def -(o: Rational): Rational = Rational(n * o.d - o.n * d, d * o.d)
+
+    def *(o: Rational): Rational = Rational(n * o.n, d * o.d)
+
+    def /(o: Rational): Rational = Rational(n * o.d, d * o.n)
+
+    def isZero: Boolean = n == 0
+
+    override def toString: String = if d == 1 then n.toString else s"$n/$d"
+
+  object Rational:
+    val Zero: Rational = Rational(0)
+    val One: Rational = Rational(1)
+    val Two: Rational = Rational(2)
+
+    given Conversion[Int, Rational] = Rational(_)
+
+  def solve3(instructions: Vector[Instruction], targetName: Name): String =
+    // 1. Collect all unique variable names and assign column indices
+    val names = (instructions.flatMap {
+      case At(n, _) => Seq(n)
+      case From(n, f, _) => Seq(n, f)
+      case Between(n, l, r) => Seq(n, l, r)
+    } :+ targetName).distinct
+
+    val idx = names.zipWithIndex.toMap
+    val numVars = names.size
+
+    // 2. Build augmented matrix: [ A | bx | by ]
+    // Each row has `numVars` coefficients + 2 constant columns (for x and y)
+    val matrix = instructions.map {
+      case At(name, pos) =>
+        val row = Array.fill(numVars + 2)(Rational.Zero)
+        row(idx(name)) = Rational.One
+        row(numVars) = Rational(pos.x)
+        row(numVars + 1) = Rational(pos.y)
+        row
+
+      case From(name, from, delta) =>
+        val row = Array.fill(numVars + 2)(Rational.Zero)
+        row(idx(name)) = Rational.One
+        row(idx(from)) = Rational(-1)
+        row(numVars) = Rational(delta.x)
+        row(numVars + 1) = Rational(delta.y)
+        row
+
+      case Between(name, lhs, rhs) =>
+        val row = Array.fill(numVars + 2)(Rational.Zero)
+        row(idx(name)) = Rational.Two
+        row(idx(lhs)) = Rational(-1)
+        row(idx(rhs)) = Rational(-1)
+        row
+    }.toArray
+
+    // 3. Gauss-Jordan Elimination to Reduced Row Echelon Form (RREF)
+    val numRows = matrix.length
+    var pivotRow = 0
+
+    for col <- 0 until numVars if pivotRow < numRows do
+      // Find a row with a non-zero entry in the current column
+      (pivotRow until numRows).find(r => !matrix(r)(col).isZero) match
+        case Some(sel) =>
+          // Swap into pivot position
+          val tmp = matrix(pivotRow)
+          matrix(pivotRow) = matrix(sel)
+          matrix(sel) = tmp
+
+          // Normalize pivot row so leading entry is 1
+          val pivotVal = matrix(pivotRow)(col)
+          for c <- col until (numVars + 2) do
+            matrix(pivotRow)(c) = matrix(pivotRow)(c) / pivotVal
+
+          // Eliminate this variable from all other rows
+          for r <- 0 until numRows if r != pivotRow do
+            val factor = matrix(r)(col)
+            if !factor.isZero then
+              for c <- col until (numVars + 2) do
+                matrix(r)(c) = matrix(r)(c) - factor * matrix(pivotRow)(c)
+
+          pivotRow += 1
+        case None =>
+          () // Free variable (under-constrained), will default to 0
+
+    // 4. Check for contradictions (0 = non-zero)
+    for r <- pivotRow until numRows do
+      if !matrix(r)(numVars).isZero || !matrix(r)(numVars + 1).isZero then
+        sys.error("<unsatisfiable>")
+
+    // 5. Extract solution for targetName (free variables default to 0, just like Z3)
+    val targetCol = idx(targetName)
+    val solvedRow = (0 until pivotRow).find(r => matrix(r)(targetCol) == Rational.One)
+
+    val (ansX, ansY) = solvedRow match
+      case Some(r) => (matrix(r)(numVars), matrix(r)(numVars + 1))
+      case None => (Rational.Zero, Rational.Zero)
+
+    s"$ansX,$ansY"
+
+  assert(answer2 == solve3(instructions, "X"))
+
+  /**
+   * But running Gauss-Jordan elimination against Part 1 fails though...
+   *
+   * I'm unsure why.
+   */
+
+  val failure: String = solve3(instructions, "SHOVEL")
+  // assert(answer1 == failure, s"expected=$answer1 actual=$failure")
