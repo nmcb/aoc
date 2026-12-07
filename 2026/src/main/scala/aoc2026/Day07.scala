@@ -4,6 +4,7 @@ import nmcb.*
 import nmcb.predef.*
 import nmcb.pos.*
 
+import scala.CanEqual.derived
 import scala.annotation.tailrec
 
 object Day07 extends AoC:
@@ -62,7 +63,9 @@ object Day07 extends AoC:
    *
    * So, in this example, the SHOVEL is at 10185,13797.
    *
-   * As he hands you the document from the inside of his hat, the Elf warns you to be careful; there are a lot of extra unrelated instructions in there for non-shovel things. What are the coordinates of the SHOVEL?
+   * As he hands you the document from the inside of his hat, the Elf warns
+   * you to be careful; there are a lot of extra unrelated instructions in
+   * there for non-shovel things. What are the coordinates of the SHOVEL?
    */
 
   type Name = String
@@ -99,7 +102,7 @@ object Day07 extends AoC:
     case s"$name is $x,$y from $from"      => From(name, from, (x.toInt, y.toInt))
     case s"$name is between $lhs and $rhs" => Between(name, lhs, rhs)
 
-  override lazy val answer1: String = solve1(instructions, "SHOVEL")
+  override lazy val answer1: String = solve2(instructions, "SHOVEL")
 
   /**
    * Part 2:
@@ -120,38 +123,36 @@ object Day07 extends AoC:
 
     import com.microsoft.z3.*
 
-    val ctx    = new Context()
-    val solver = ctx.mkSolver()
+    val c = new Context()
+    val s = c.mkSolver()
 
-    type PosExpr = (exprX: RealExpr, exprY: RealExpr)
-
-    val expressions = Memo.empty[Name, PosExpr]
-    def posExpr(name: String): PosExpr =
-      expressions.memoize(name):
-        val exprX = ctx.mkRealConst(s"${name}_x")
-        val exprY = ctx.mkRealConst(s"${name}_y")
-        (exprX = exprX, exprY = exprY)
+    val expressions = Memo.empty[Name, (RealExpr, RealExpr)]
+    def posExpr(name: String): (RealExpr, RealExpr) =
+      expressions.memoize(name)
+        (c.mkRealConst(s"${name}_x"), c.mkRealConst(s"${name}_y"))
 
     instructions.foreach:
       case At(name, pos) =>
         val (ax, ay) = posExpr(name)
-        solver.add(ctx.mkEq(ax, ctx.mkReal(pos.x)))
-        solver.add(ctx.mkEq(ay, ctx.mkReal(pos.y)))
+        s.add(c.mkEq(ax, c.mkReal(pos.x)))
+        s.add(c.mkEq(ay, c.mkReal(pos.y)))
       case From(name, from, delta) =>
         val (ax, ay) = posExpr(name)
         val (bx, by) = posExpr(from)
-        solver.add(ctx.mkEq(ax, ctx.mkAdd(bx, ctx.mkReal(delta.x))))
-        solver.add(ctx.mkEq(ay, ctx.mkAdd(by, ctx.mkReal(delta.y))))
+        s.add(c.mkEq(ax, c.mkAdd(bx, c.mkReal(delta.x))))
+        s.add(c.mkEq(ay, c.mkAdd(by, c.mkReal(delta.y))))
       case Between(name, lhs, rhs) =>
         val (ax, ay) = posExpr(name)
         val (bx, by) = posExpr(lhs)
         val (cx, cy) = posExpr(rhs)
-        solver.add(ctx.mkEq(ctx.mkMul(ax, ctx.mkReal(2)), ctx.mkAdd(bx, cx)))
-        solver.add(ctx.mkEq(ctx.mkMul(ay, ctx.mkReal(2)), ctx.mkAdd(by, cy)))
+        s.add(c.mkEq(c.mkMul(ax, c.mkReal(2)), c.mkAdd(bx, cx)))
+        s.add(c.mkEq(c.mkMul(ay, c.mkReal(2)), c.mkAdd(by, cy)))
 
-    if solver.check().toInt != Status.SATISFIABLE.toInt then sys.error(s"<unsatisfiable>")
+    given CanEqual[Status, Status] = derived
 
-    val model  = solver.getModel
+    if s.check() != Status.SATISFIABLE then sys.error(s"<unsatisfiable>")
+
+    val model  = s.getModel
     val (x, y) = posExpr(name)
 
     s"${model.eval(x, false)},${model.eval(y, false)}"
