@@ -88,9 +88,11 @@ object pos:
     infix inline def -(that: Pos): Pos = (x = p.x - that.x, y = p.y - that.y)
     infix inline def *(i: Int): Pos    = (x = p.x * i , y = p.y * i  )
 
-    infix def determinant(that: Pos): Long = p.x.toLong * that.y.toLong - that.x.toLong * p.y.toLong
+    infix inline def determinant(that: Pos): Long = p.x.toLong * that.y.toLong - that.x.toLong * p.y.toLong
 
     infix inline def translate(dx: Int = 0, dy: Int = 0): Pos = (x = p.x + dx, y = p.y + dy)
+
+    infix inline def between(that: Pos): Pos = (x = (p.x + that.x) / 2, y = (p.y + that.y) / 2)
 
     infix inline def minimize(that: Pos): Pos = (x = p.x min that.x, y = p.y min that.y)
     infix inline def maximize(that: Pos): Pos = (x = p.x max that.x, y = p.y max that.y)

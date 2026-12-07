@@ -18,8 +18,8 @@ object BronKerbosch:
         val candidates = p diff graph.getOrElse(u, Set.empty)
 
         for v <- candidates do
-          val neighbors = graph.getOrElse(v, Set.empty)
-          loop(r + v, bp intersect neighbors, bx intersect neighbors)
+          val neighbours = graph.getOrElse(v, Set.empty)
+          loop(r + v, bp intersect neighbours, bx intersect neighbours)
           bp -= v
           bx += v
 

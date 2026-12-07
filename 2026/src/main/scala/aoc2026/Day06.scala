@@ -62,8 +62,13 @@ object Day06 extends AoC:
    * the ID of the light which is exactly in the middle of the grid?
    */
 
-  type Id         = Int
-  type Position   = (id: Id, pos: Pos)
+  type Id             = Int
+  type Position       = (id: Id, pos: Pos)
+  type Transformation = Grid[Id] => Grid[Id]
+
+  extension (connection: (Int, Int))
+    def from: Int = connection._1
+    def to: Int   = connection._2
 
   lazy val grid: Grid[Id] =
     Grid.fromGraph(
@@ -71,9 +76,8 @@ object Day06 extends AoC:
         .toSet
         .flatMap:
           case s"$from-$tos" =>
-            val fromTo = tos.split(',').map(to => (from = from.toInt, to = to.toInt)).toSet
-            val toFrom = fromTo.map(wire => (from = wire.to, to = wire.from))
-            fromTo ++ toFrom
+            val directed = tos.split(',').map(to => (from.toInt, to.toInt))
+            directed ++ directed.map(_.swap)
         .groupMap(_.from)(_.to)
     )
 
@@ -117,8 +121,8 @@ object Day06 extends AoC:
    */
 
   def solve2(grid: Grid[Id], fixed: Seq[Position], requested: Id): String =
-    val result = Vector[Grid[Id] => Grid[Id]](identity, _.rotateCW, _.flipX, _.flipY)
-        .possibleSeq(8)
+    val result = Vector[Transformation](identity, _.rotateCW, _.flipX)
+        .possibleSeq(6)
         .map: transformations =>
           val transformed = transformations.foldLeft(identity[Grid[Id]])(_ andThen _)(grid)
           val lights      = transformed.elements.toMap.map(_.swap)
