@@ -154,7 +154,8 @@ object Day07 extends AoC:
 
     val model  = s.getModel
     val (x, y) = posExpr(name)
-
-    s"${model.eval(x, false)},${model.eval(y, false)}"
+    val result = s"${model.eval(x, false)},${model.eval(y, false)}"
+    c.close()
+    result
 
   override lazy val answer2: String = solve2(instructions, name = "X")
