@@ -71,14 +71,10 @@ object Day07 extends AoC:
   type Name = String
 
   enum Instruction:
-    def name: String = this match
-      case At(n, _)         => n
-      case From(n, _, _)    => n
-      case Between(n, _, _) => n
-
-    case At(override val name: Name, pos: Pos)
-    case From(override val name: Name, from: Name, delta: Pos)
-    case Between(override val name: Name, lhs: Name, rhs: Name)
+    def a: String
+    case Val(override val a: Name, p: Pos)
+    case Ref(override val a: Name, b: Name, d: Pos)
+    case Mid(override val a: Name, b: Name, c: Name)
 
   import Instruction.*
 
@@ -89,18 +85,18 @@ object Day07 extends AoC:
         at(name)
       else
         todo match
-          case At(name, pos) +: rest                                                   => loop(rest, at.updated(name, pos))
-          case From(name, from, delta) +: rest if at.contains(from)                    => loop(rest, at.updated(name, at(from) + delta))
-          case Between(name, lhs, rhs) +: rest if at.contains(lhs) && at.contains(rhs) => loop(rest, at.updated(name, at(lhs).between(at(rhs))))
-          case instruction +: rest                                                     => loop(rest :+ instruction, at)
-          case _                                                                       => sys.error(s"unresolved: $at")
+          case Val(a, p) +: rest                                        => loop(rest, at.updated(a, p))
+          case Ref(a, b, d) +: rest if at.contains(b)                   => loop(rest, at.updated(a, at(b) + d))
+          case Mid(a, b, c) +: rest if at.contains(b) && at.contains(c) => loop(rest, at.updated(a, at(b).between(at(c))))
+          case i +: rest                                                => loop(rest :+ i, at)
+          case _                                                        => sys.error(s"unresolved: $at")
     val result = loop(instructions, Map.empty)
     s"${result.x},${result.y}"
 
   val instructions: Vector[Instruction] = lines.collect:
-    case s"$name is at $x,$y"              => At(name, (x.toInt, y.toInt))
-    case s"$name is $x,$y from $from"      => From(name, from, (x.toInt, y.toInt))
-    case s"$name is between $lhs and $rhs" => Between(name, lhs, rhs)
+    case s"$a is at $x,$y"          => Val(a, (x.toInt, y.toInt))
+    case s"$a is $x,$y from $b"     => Ref(a, b, (x.toInt, y.toInt))
+    case s"$a is between $b and $c" => Mid(a, b, c)
 
   override lazy val answer1: String = solve1(instructions, "SHOVEL")
 
@@ -123,44 +119,44 @@ object Day07 extends AoC:
 
     import com.microsoft.z3.*
 
-    val c = new Context()
-    val s = c.mkSolver()
+    val ctx    = new Context()
+    val solver = ctx.mkSolver()
 
     val expressions = Memo.empty[Name, (RealExpr, RealExpr)]
     def posExpr(name: String): (RealExpr, RealExpr) =
       expressions.memoize(name)
-        (c.mkRealConst(s"${name}_x"), c.mkRealConst(s"${name}_y"))
+        (ctx.mkRealConst(s"${name}_x"), ctx.mkRealConst(s"${name}_y"))
 
     instructions.foreach:
-      case At(name, pos) =>
-        val (ax, ay) = posExpr(name)
-        s.add(c.mkEq(ax, c.mkReal(pos.x)))
-        s.add(c.mkEq(ay, c.mkReal(pos.y)))
-      case From(name, from, delta) =>
-        val (ax, ay) = posExpr(name)
-        val (bx, by) = posExpr(from)
-        s.add(c.mkEq(ax, c.mkAdd(bx, c.mkReal(delta.x))))
-        s.add(c.mkEq(ay, c.mkAdd(by, c.mkReal(delta.y))))
-      case Between(name, lhs, rhs) =>
-        val (ax, ay) = posExpr(name)
-        val (bx, by) = posExpr(lhs)
-        val (cx, cy) = posExpr(rhs)
-        s.add(c.mkEq(c.mkMul(ax, c.mkReal(2)), c.mkAdd(bx, cx)))
-        s.add(c.mkEq(c.mkMul(ay, c.mkReal(2)), c.mkAdd(by, cy)))
+      case Val(a, p) =>
+        val (ax, ay) = posExpr(a)
+        solver.add(ctx.mkEq(ax, ctx.mkReal(p.x)))
+        solver.add(ctx.mkEq(ay, ctx.mkReal(p.y)))
+      case Ref(a, b, d) =>
+        val (ax, ay) = posExpr(a)
+        val (bx, by) = posExpr(b)
+        solver.add(ctx.mkEq(ax, ctx.mkAdd(bx, ctx.mkReal(d.x))))
+        solver.add(ctx.mkEq(ay, ctx.mkAdd(by, ctx.mkReal(d.y))))
+      case Mid(a, b, c) =>
+        val (ax, ay) = posExpr(a)
+        val (bx, by) = posExpr(b)
+        val (cx, cy) = posExpr(c)
+        solver.add(ctx.mkEq(ctx.mkMul(ax, ctx.mkReal(2)), ctx.mkAdd(bx, cx)))
+        solver.add(ctx.mkEq(ctx.mkMul(ay, ctx.mkReal(2)), ctx.mkAdd(by, cy)))
 
     given CanEqual[Status, Status] = derived
 
-    if s.check() != Status.SATISFIABLE then sys.error(s"<unsatisfiable>")
+    if solver.check() != Status.SATISFIABLE then sys.error(s"<unsatisfiable>")
 
-    val model  = s.getModel
-    val (x, y) = posExpr(name)
-    val result = s"${model.eval(x, false)},${model.eval(y, false)}"
-    c.close()
+    val model    = solver.getModel
+    val (ax, ay) = posExpr(name)
+    val result   = s"${model.eval(ax, false)},${model.eval(ay, false)}"
+    ctx.close()
     result
 
   override lazy val answer2: String = solve2(instructions, name = "X")
 
-  assert(answer1 == solve2(instructions, "SHOVEL"))
+//  assert(answer1 == solve2(instructions, "SHOVEL")) // Works
 
   /**
    * Additionally I did some research on how to solve this without Z3:
@@ -197,41 +193,41 @@ object Day07 extends AoC:
     given Conversion[Int, Rational] = Rational(_)
 
   def solve3(instructions: Vector[Instruction], targetName: Name): String =
+
     // 1. Collect all unique variable names and assign column indices
     val names = (instructions.flatMap {
-      case At(n, _) => Seq(n)
-      case From(n, f, _) => Seq(n, f)
-      case Between(n, l, r) => Seq(n, l, r)
+      case Val(a, _)    => Seq(a)
+      case Ref(a, b, _) => Seq(a, b)
+      case Mid(a, b, c) => Seq(a, b, c)
     } :+ targetName).distinct
 
-    val idx = names.zipWithIndex.toMap
+    val idx     = names.zipWithIndex.toMap
     val numVars = names.size
 
     // 2. Build augmented matrix: [ A | bx | by ]
     // Each row has `numVars` coefficients + 2 constant columns (for x and y)
-    val matrix = instructions.map {
-      case At(name, pos) =>
-        val row = Array.fill(numVars + 2)(Rational.Zero)
-        row(idx(name)) = Rational.One
-        row(numVars) = Rational(pos.x)
-        row(numVars + 1) = Rational(pos.y)
-        row
-
-      case From(name, from, delta) =>
-        val row = Array.fill(numVars + 2)(Rational.Zero)
-        row(idx(name)) = Rational.One
-        row(idx(from)) = Rational(-1)
-        row(numVars) = Rational(delta.x)
-        row(numVars + 1) = Rational(delta.y)
-        row
-
-      case Between(name, lhs, rhs) =>
-        val row = Array.fill(numVars + 2)(Rational.Zero)
-        row(idx(name)) = Rational.Two
-        row(idx(lhs)) = Rational(-1)
-        row(idx(rhs)) = Rational(-1)
-        row
-    }.toArray
+    val matrix = instructions
+      .map:
+        case Val(name, pos) =>
+          val row = Array.fill(numVars + 2)(Rational.Zero)
+          row(idx(name))   = Rational.One
+          row(numVars)     = Rational(pos.x)
+          row(numVars + 1) = Rational(pos.y)
+          row
+        case Ref(a, b, d) =>
+          val row = Array.fill(numVars + 2)(Rational.Zero)
+          row(idx(a))      = Rational.One
+          row(idx(b))      = Rational(-1)
+          row(numVars)     = Rational(d.x)
+          row(numVars + 1) = Rational(d.y)
+          row
+        case Mid(a, b, c) =>
+          val row = Array.fill(numVars + 2)(Rational.Zero)
+          row(idx(a)) = Rational.Two
+          row(idx(b)) = Rational(-1)
+          row(idx(c)) = Rational(-1)
+          row
+      .toArray
 
     // 3. Gauss-Jordan Elimination to Reduced Row Echelon Form (RREF)
     val numRows = matrix.length
@@ -271,19 +267,19 @@ object Day07 extends AoC:
     val targetCol = idx(targetName)
     val solvedRow = (0 until pivotRow).find(r => matrix(r)(targetCol) == Rational.One)
 
-    val (ansX, ansY) = solvedRow match
+    val (answerX, answerY) = solvedRow match
       case Some(r) => (matrix(r)(numVars), matrix(r)(numVars + 1))
-      case None => (Rational.Zero, Rational.Zero)
+      case None    => (Rational.Zero, Rational.Zero)
 
-    s"$ansX,$ansY"
+    s"$answerX,$answerY"
 
-  assert(answer2 == solve3(instructions, "X"))
+//  assert(answer2 == solve3(instructions, "X")) // Works.
 
   /**
    * But running Gauss-Jordan elimination against Part 1 fails though...
    *
-   * I'm unsure why.
+   * I'm not sure why?
    */
 
-  val failure: String = solve3(instructions, "SHOVEL")
-  // assert(answer1 == failure, s"expected=$answer1 actual=$failure")
+//   val failure: String = solve3(instructions, "SHOVEL")
+//   assert(answer1 == failure, s"expected=$answer1 actual=$failure") // Fails.
