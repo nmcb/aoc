@@ -85,11 +85,11 @@ object Day07 extends AoC:
         at(name)
       else
         todo match
-          case Val(a, p) +: rest                                        => loop(rest, at.updated(a, p))
-          case Ref(a, b, d) +: rest if at.contains(b)                   => loop(rest, at.updated(a, at(b) + d))
-          case Mid(a, b, c) +: rest if at.contains(b) && at.contains(c) => loop(rest, at.updated(a, at(b).between(at(c))))
+          case Val(a, p) +: rest                                        => loop(rest, at + (a -> p))
+          case Ref(a, b, d) +: rest if at.contains(b)                   => loop(rest, at + (a -> (at(b) + d)))
+          case Mid(a, b, c) +: rest if at.contains(b) && at.contains(c) => loop(rest, at + (a -> at(b).between(at(c))))
           case i +: rest                                                => loop(rest :+ i, at)
-          case _                                                        => sys.error(s"unresolved: $at")
+          case _                                                        => sys.error(s"unresolved: $todo")
     val result = loop(instructions, Map.empty)
     s"${result.x},${result.y}"
 
