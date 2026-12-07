@@ -102,7 +102,7 @@ object Day07 extends AoC:
     case s"$name is $x,$y from $from"      => From(name, from, (x.toInt, y.toInt))
     case s"$name is between $lhs and $rhs" => Between(name, lhs, rhs)
 
-  override lazy val answer1: String = solve2(instructions, "SHOVEL")
+  override lazy val answer1: String = solve1(instructions, "SHOVEL")
 
   /**
    * Part 2:
