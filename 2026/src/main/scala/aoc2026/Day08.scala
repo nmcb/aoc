@@ -1,33 +1,168 @@
 package aoc2026
 
 import nmcb.*
-import nmcb.pos.*
-import nmcb.predef.*
 
-import scala.CanEqual.derived
 import scala.annotation.tailrec
 
 object Day08 extends AoC:
 
-//  val seed   = "abcde"
-//  val start  = 60
-//  val length = 8
+  /**
+   * Part 1:
+   *
+   * This mountain pass is the only entrance to a large underground neutrino
+   * collector, and so the Elves made sure to put a dedicated train station
+   * here for easy neutrino transportation.
+   *
+   * To access the facility, you need to know a special word which acts as
+   * the password for the pass. The pass password word used to be too easy
+   * to guess, so now the Elves instead generate it anticryptographically
+   * from a seed and some parameters (your puzzle input). Once generated,
+   * you can pass the pass password word challenge by passing the pass
+   * password word to the pass facility warden.
+   *
+   * The seed is a small string of letters that act as the starting point
+   * for the string extension algorithm. The algorithm lets you generate
+   * a much longer string of letters from the seed. The parameters tell
+   * you which letters in the much longer string are the actual password.
+   *
+   * The algorithm extends the seed into a much longer string over a series
+   * of steps. Each step takes the string from the previous step as input
+   * and produces a new, longer string. (On step 1, there is no previous
+   * step, and so its input is the seed.)
+   *
+   * On each step N (starting with N=1), find the N letters that start from
+   * the Nth letter in the string, and copy those letters in the reverse
+   * order to the end of the string. So, step 1 would use just the first
+   * letter of the string, step 2 would use the 2 letters starting with the
+   * 2nd letter in the string, step 3 would use the 3 letters starting with
+   * the 3rd letter in the string, and so on.
+   *
+   * For example, suppose you had the following situation:
+   *
+   * Seed: abcde
+   * Password start: 60
+   * Password length: 8
+   *
+   * First, use the algorithm to extend the seed until it is long enough to
+   * contain the password. In this diagram, ^ points at the letters that are
+   * about to be copied, and v points at where those letters ended up (in
+   * reverse order) after that step completed:
+   *
+   * Step 1:
+   * abcde
+   * ^    v
+   * abcdea
+   *
+   * Step 2:
+   * abcdea
+   *  ^^   vv
+   * abcdeacb
+   *
+   * Step 3:
+   * abcdeacb
+   *   ^^^   vvv
+   * abcdeacbedc
+   *
+   * Step 4:
+   * abcdeacbedc
+   *    ^^^^    vvvv
+   * abcdeacbedccaed
+   *
+   * Step 5:
+   * abcdeacbedccaed
+   *     ^^^^^      vvvvv
+   * abcdeacbedccaedebcae
+   *
+   * Step 6:
+   * abcdeacbedccaedebcae
+   *      ^^^^^^         vvvvvv
+   * abcdeacbedccaedebcaecdebca
+   *
+   * Step 7:
+   * abcdeacbedccaedebcaecdebca
+   *       ^^^^^^^             vvvvvvv
+   * abcdeacbedccaedebcaecdebcaaccdebc
+   *
+   * Step 8:
+   * abcdeacbedccaedebcaecdebcaaccdebc
+   *        ^^^^^^^^                  vvvvvvvv
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+   *
+   * Step 9:
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+   *         ^^^^^^^^^                        vvvvvvvvv
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+   *
+   * Step 10:
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+   *          ^^^^^^^^^^                               vvvvvvvvvv
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+   *
+   * Step 11:
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+   *           ^^^^^^^^^^^                                       vvvvvvvvvvv
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+   *
+   * Once the string is long enough to contain the password, it can be read
+   * from the string based on the "Password start" and "Password length
+   * parameters:
+   *
+   * Password starting at 60th letter, 8 letters long:
+   * abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+   *                                                            ^^^^^^^^
+   *
+   * So, in this example, the password is dceacbed.
+   *
+   * Using the seed, password start, and password length given to you by the
+   * Elves, what is the password?
+   */
 
-  val seed = "kjfvqbtp"
-  val start = 1506
-  val length = 16
+  def solve1(seed: String, start: Int, length: Int): String =
+    Iterator
+      .iterate((word = seed, n = 1))(s => (s.word + s.word.slice(s.n - 1, 2 * s.n - 1).reverse, s.n + 1))
+      .map(_.word)
+      .find(_.length >= start - 1 + length)
+      .getOrElse(sys.error("not found"))
+      .slice(start - 1, start - 1 + length)
 
-  def extend(seed: String, start: Int, length: Int): String =
+  override lazy val answer1: String = solve1("kjfvqbtp", 1506, 16)
+
+  /**
+   * Part 2:
+   *
+   * The pass facility warden says the pass password word does not pass. The
+   * Elves look worried for a moment, but then realize they forgot to tell you
+   * about a recent change to the security protocol:
+   *
+   * You need to add 100000000000000 to the "Password start" value.
+   *
+   * So, using the same example as before:
+   *
+   * Seed: abcde
+   * Password start: 60
+   * Password length: 8
+   *
+   * The actual password start value you would need to use in this example is
+   * 100000000000060. After running the string extension algorithm a bit longer,
+   * you can find the correct password in the extended string by looking at the
+   * 8 letters starting with the 100000000000060th letter: edebcaac.
+   */
+
+  /** Credits: https://github.com/twentylemon/advent-of-code */
+  def solve2(seed: String, start: Int, length: Int): String =
+
+    extension (n: Long) def lengthAt: Long = seed.length + n * (n + 1) / 2
+
     @tailrec
-    def loop(index: Int, size: Int, result: String): String =
-      if index == start then
-        result.substring(index - 1, index + length - 1)
+    def letter(index: Long): Char =
+      if index <= seed.length then
+        seed((index - 1).toInt)
       else
-        loop(index + 1, size + 1, result + result.substring(index, index + size).reverse)
-    loop(0, 1, seed)
+        val n = (1 to Int.MaxValue).view.map(_.lengthAt).search(index).insertionPoint + 1L
+        letter(n + n.lengthAt - index)
 
+    val from = start + 100000000000000L
+    val to   = from + length
+    (from until to).map(letter).mkString
 
-  override lazy val answer1: String = extend(seed, start, length)
-
-  override lazy val answer2: String = "XXX"
-
+  override lazy val answer2: String = solve2("kjfvqbtp", 1506, 16)
