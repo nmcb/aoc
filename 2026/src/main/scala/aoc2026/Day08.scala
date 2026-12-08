@@ -148,7 +148,7 @@ object Day08 extends AoC:
    * 8 letters starting with the 100000000000060th letter: edebcaac.
    */
 
-  /** Credits: https://github.com/merlinorg/advent-of-code */
+  /** Credits: https://github.com/twentylemon/advent-of-code */
   def solve2(seed: String, start: Int, length: Int): String =
 
     extension (n: Long) def lengthAt: Long = seed.length + n * (n + 1) / 2
