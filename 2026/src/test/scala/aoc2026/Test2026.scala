@@ -27,3 +27,7 @@ class Test2026 extends AnyFunSuite:
   test("Day 06: Obscured Airfield"):
     assertResult(1315)(Day06.answer1)
     assertResult("33,51")(Day06.answer2)
+
+  test("Day 07: Lava Flows"):
+    assertResult("17803,19883")(Day07.answer1)
+    assertResult("15163,11709")(Day07.answer2)

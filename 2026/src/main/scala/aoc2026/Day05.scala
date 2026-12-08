@@ -1,7 +1,6 @@
 package aoc2026
 
 import nmcb.*
-import nmcb.predef.*
 
 import scala.annotation.tailrec
 
@@ -102,13 +101,21 @@ object Day05 extends AoC:
 
   extension (buttons: Vector[Button])
 
-    def pressAll: Int =
-      buttons.foldLeft("0")((v,b) => b.press(v)).toInt
+    def press(s: String): Set[String] =
+      buttons.map(_.press(s)).toSet
 
-    def possibleNumbers(maxPresses: Int): Set[Int] =
-      buttons.possibleSeq(maxPresses).map(_.pressAll).toSet
+    def reachableNumbers(maxDigits: Int, maxPresses: Int): Set[Int] =
+      @tailrec
+      def loop(todo: Set[String], result: Set[String], presses: Int): Set[Int] =
+        if todo.isEmpty || presses >= maxPresses then
+          result.map(_.toInt)
+        else
+          val next = todo.flatMap(buttons.press).filterNot(n => n.length > maxDigits || result.contains(n))
+          loop(next, result ++ next, presses + 1)
 
-  override lazy val answer1: Int = buttons.possibleNumbers(maxPresses = 3).sum
+      loop(Set("0"), Set("0"), 0)
+
+  override lazy val answer1: Int = buttons.reachableNumbers(maxDigits = 4, maxPresses = 3).sum
 
   /**
    * Part 2:
@@ -133,16 +140,4 @@ object Day05 extends AoC:
    * What is the sum of every number reachable in any number of button presses?
    */
 
-  extension (buttons: Vector[Button])
-
-    def reachableNumbers(maxDigits: Int): Set[Int] =
-      @tailrec
-      def loop(todo: Set[String], result: Set[String]): Set[Int] =
-        val next = todo.flatMap(number => buttons.map(_.press(number))).filterNot(_.length > maxDigits)
-        if next == result then
-          result.map(_.toInt)
-        else
-          loop(next, result ++ next)
-      loop(Set("0"), Set("0"))
-
-  override lazy val answer2: Int = buttons.reachableNumbers(maxDigits = 4).sum
+  override lazy val answer2: Int = buttons.reachableNumbers(maxDigits = 4, maxPresses = Int.MaxValue).sum
