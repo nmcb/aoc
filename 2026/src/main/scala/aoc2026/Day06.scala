@@ -124,9 +124,9 @@ object Day06 extends AoC:
     val result = Vector[Transformation](identity, _.rotateCW, _.flipX)
         .possibleSeq(6)
         .map: transformations =>
-          val transformed = transformations.foldLeft(identity[Grid[Id]])(_ andThen _)(grid)
-          val lights      = transformed.elements.toMap.map(_.swap)
-          val delta       = fixed.head.pos - lights(fixed.head.id)
+          val positioned = transformations.foldLeft(identity[Grid[Id]])(_ andThen _)(grid)
+          val lights     = positioned.elements.map(_.swap).toMap
+          val delta      = fixed.head.pos - lights(fixed.head.id)
           when(fixed.tail.forall(light => lights(light.id) + delta == light.pos))(lights(requested) + delta)
         .findFirst(_.isDefined)
         .get
