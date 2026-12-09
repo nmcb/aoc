@@ -35,3 +35,7 @@ class Test2026 extends AnyFunSuite:
   test("Day 08: Word Pass"):
     assertResult("tbqvkptbqjfqvftb")(Day08.answer1)
     assertResult("fkpttfvqjfkpqbqj")(Day08.answer2)
+
+  test("Day 09: Peaceful Parlour"):
+    assertResult(7984704548L)(Day09.answer1)
+    assertResult(8771038389L)(Day09.answer2)
