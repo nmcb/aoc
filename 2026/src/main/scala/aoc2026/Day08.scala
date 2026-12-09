@@ -119,7 +119,8 @@ object Day08 extends AoC:
 
   def solve1(seed: String, start: Int, length: Int): String =
     Iterator
-      .iterate((word = seed, n = 1))(s => (s.word + s.word.slice(s.n - 1, 2 * s.n - 1).reverse, s.n + 1))
+      .iterate((word = seed, n = 1)): s =>
+        (s.word + s.word.slice(s.n - 1, 2 * s.n - 1).reverse, s.n + 1)
       .map(_.word)
       .find(_.length >= start - 1 + length)
       .getOrElse(sys.error("not found"))
@@ -149,7 +150,7 @@ object Day08 extends AoC:
    */
 
   /** Credits: https://github.com/twentylemon/advent-of-code */
-  def solve2(seed: String, start: Int, length: Int): String =
+  def solve2(seed: String, start: Long, length: Int): String =
 
     extension (n: Long) def lengthAt: Long = seed.length + n * (n + 1) / 2
 
@@ -161,8 +162,6 @@ object Day08 extends AoC:
         val n = (1 to Int.MaxValue).view.map(_.lengthAt).search(index).insertionPoint + 1L
         letter(n + n.lengthAt - index)
 
-    val from = start + 100000000000000L
-    val to   = from + length
-    (from until to).map(letter).mkString
+    (start until start + length).map(letter).mkString
 
-  override lazy val answer2: String = solve2("kjfvqbtp", 1506, 16)
+  override lazy val answer2: String = solve2("kjfvqbtp", 100000000000000L + 1506, 16)
