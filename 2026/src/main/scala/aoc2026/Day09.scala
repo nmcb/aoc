@@ -1,6 +1,7 @@
 package aoc2026
 
 import nmcb.*
+import nmcb.predef.*
 import nmcb.pos.*
 
 import scala.annotation.tailrec
@@ -204,7 +205,7 @@ object Day09 extends AoC:
   extension [A](grid: Grid[A])
 
     def cells: Vector[(Pos, A)] =
-      grid.mapElement((p, a) => (p, a)).matrix.flatten
+      grid.elements.toVector
 
   extension (candidates: Candidates)
 
@@ -241,13 +242,9 @@ object Day09 extends AoC:
         if next.matrix == candidates.matrix then candidates else loop(next)
       loop(grid.toCandidates).map(tiles => if tiles.size == 1 then tiles.head else damaged)
 
-  def solve1(grid: Board): Long =
-    grid.repair.printTime
+  val board: Grid[Tile] = Grid.fromLines(lines)
 
-  lazy val board: Board =
-    Grid.fromLines(lines)
-
-  override lazy val answer1: Long = solve1(board)
+  override lazy val answer1: Long = board.repair.printTime
 
   /**
    * Part 2:
@@ -302,7 +299,7 @@ object Day09 extends AoC:
   /**
    * Credits: Claude Fable 5.2
    */
-  
+
   enum Circuit:
     case Broken
     case Closed
@@ -315,8 +312,8 @@ object Day09 extends AoC:
 
   extension (candidates: Candidates)
 
-    /** narrows the candidates of given positions, and of their neighbours when changed, none
-     * if a tile has no candidates left */
+    // narrows the candidates of given positions, and of their neighbours
+    // when changed, none if a tile has no candidates left.
     def narrow(todo: List[Pos]): Option[Candidates] =
       @tailrec
       def loop(grid: Candidates, todo: List[Pos]): Option[Candidates] =
@@ -336,36 +333,38 @@ object Day09 extends AoC:
             Some(grid)
       loop(candidates, todo)
 
-    /** follows the connections that are certain, assumes narrowed candidates */
+    // follows the connections that are certain, assumes narrowed candidates
     def circuit(total: Int): Circuit =
       val links = candidates.map(_.map(connections).reduce(_ intersect _))
       val cells = links.cells
       val seen  = collection.mutable.Set.empty[Pos]
 
-      @tailrec
-      def walk(from: Pos, p: Pos, d: Dir, steps: Int): (Pos, Int) =
-        val q = p step d
-        seen += q
-        val out = links.peek(q) - d.opposite
-        if q == from || out.isEmpty then
-          (q, steps + 1)
-        else
-          walk(from, q, out.head, steps + 1)
+      def walk(from: Pos, dir: Dir): (Pos, Int) =
+        @tailrec
+        def loop(current: Pos, dir: Dir, steps: Int): (Pos, Int) =
+          val next = current step dir
+          seen += next
+          val out = links.peek(next) - dir.opposite
+          if next == from || out.isEmpty then
+            (next, steps + 1)
+          else
+            loop(next, out.head, steps + 1)
+        loop(from, dir, 0)
 
       // connecting both ends of a path that doesn't cover the whole board would close a loop too early
-      val blocked =
+      val blocked: Vector[Link] =
         cells
-          .filter((_, l) => l.size == 1)
-          .flatMap: (a, l) =>
-            seen += a
-            val (b, steps) = walk(a, a, l.head, 0)
+          .filter(_.element.size == 1)
+          .flatMap: (from, directions) =>
+            seen += from
+            val (end, steps) = walk(from, directions.head)
             if steps >= 2 && steps + 1 < total then
-              Dir.values.find(d => (a step d) == b).map(d => (a, d))
+              Dir.values.find(d => (from step d) == end).map(d => (pos = from, dir = d))
             else
               None
 
-      cells.find((p, l) => l.size == 2 && !seen.contains(p)) match
-        case Some((p, l)) => if walk(p, p, l.head, 0)._2 == total then Closed else Broken
+      cells.find((p, directions) => directions.size == 2 && !seen.contains(p)) match
+        case Some((p, l)) => if walk(p, l.head).count == total then Closed else Broken
         case None         => Open(blocked)
 
     def complete(todo: List[Pos], total: Int): Option[Candidates] =
@@ -376,15 +375,15 @@ object Day09 extends AoC:
           case Closed =>
             Some(narrowed)
           case Open(blocked) if blocked.nonEmpty =>
-            val next = blocked.foldLeft(narrowed):
-              case (g, (p, d)) => g.updated(p, g.peek(p).filterNot(_.connects(d)))
-            next.complete(blocked.toList.flatMap((p, _) => around(p)), total)
+            blocked
+              .foldLeft(narrowed)((g, b) => g.updated(b.pos, g.peek(b.pos).filterNot(_.connects(b.dir))))
+              .complete(blocked.toList.flatMap((p, _) => around(p)), total)
           case Open(_) =>
-            val (p, tiles) =
-              narrowed.cells
-                .filter((_, tiles) => tiles.size > 1)
-                .minBy((_, tiles) => tiles.size)
-            tiles.iterator.flatMap(tile => narrowed.updated(p, Set(tile)).complete(around(p), total)).nextOption()
+            val (p, tiles) = narrowed.cells.filter(_.element.size > 1).minBy(_.element.size)
+            tiles
+              .iterator
+              .flatMap(tile => narrowed.updated(p, Set(tile)).complete(around(p), total))
+              .nextOption()
 
   def solve2(grid: Board): Long =
     val candidates = grid.toCandidates
@@ -400,8 +399,7 @@ object Day09 extends AoC:
    *
    * Part 2 is a constraint search: every tile keeps a set of shapes it
    * could still be, those sets are shrunk by logic until nothing more
-   * follows, and only then does the solver guess and backtrack. The code
-   * is in `Day09.scala` from `enum Circuit` onwards.
+   * follows, and only then does the solver guess and backtrack.
    *
    * **1. The state: `Candidates`**
    *
