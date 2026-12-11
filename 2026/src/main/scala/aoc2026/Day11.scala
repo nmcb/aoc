@@ -148,14 +148,14 @@ object Day11 extends AoC:
   val always: (Interval, Interval) = (everything, nothing)
 
   def clip(interval: Interval, bounds: Interval): Option[Interval] =
-    val (low, high) = (math.max(interval.min, bounds.min), math.min(interval.max, bounds.max))
-    when(low <= high)((low, high))
+    val result = (min = interval.min max bounds.min, max = interval.max min bounds.max)
+    when(result.min <= result.max)(result)
 
   def normalize(intervals: Vector[Interval]): Vector[Interval] =
     intervals.sortBy(_.min).foldLeft(Vector.empty[Interval]): (merged, next) =>
       merged.lastOption match
-        case Some(low, high) if next.min <= high + 1 => merged.init :+ (low, math.max(high, next.max))
-        case _ => merged :+ next
+        case Some(min, max) if next.min <= max + 1 => merged.init :+ (min, max max next.max)
+        case _                                     => merged :+ next
 
   /**
    * given that `acc` ends up somewhere in `interval` after this
