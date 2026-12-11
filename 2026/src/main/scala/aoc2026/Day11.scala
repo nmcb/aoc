@@ -12,7 +12,7 @@ object Day11 extends AoC:
    *
    * The Elves bring the train to a stop at a massive storage facility that
    * seems to go on forever. Due to its proximity to the North Pole complex,
-   * a vast array of useful things have been staged here. Today, the Elve
+   * a vast array of useful things have been staged here. Today, the Elves
    * just need to grab the official North Pole hard copy of pi.
    *
    * You all make your way inside and find the on-duty warehouse manager. He
