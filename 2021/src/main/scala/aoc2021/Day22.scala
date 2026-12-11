@@ -2,81 +2,29 @@ package aoc2021
 
 import nmcb.*
 
-import scala.annotation.tailrec
 import scala.util.matching.Regex
 
 object Day22 extends AoC:
 
-  case class CuboidStep(on: Boolean, xr: Range, yr: Range, zr: Range)
-
   val StepLit: Regex =
     """(on|off) x=([-+]?\d+)..([-+]?\d+),y=([-+]?\d+)..([-+]?\d+),z=([-+]?\d+)..([-+]?\d+)""".r
 
-  val cuboidSteps: Vector[CuboidStep] =
-    lines.collect:
-      case StepLit(set, x0, x1, y0, y1, z0, z1) =>
-        import math.*
-        val xr = min(x0.toInt, x1.toInt) to max(x0.toInt, x1.toInt)
-        val yr = min(y0.toInt, y1.toInt) to max(y0.toInt, y1.toInt)
-        val zr = min(z0.toInt, z1.toInt) to max(z0.toInt, z1.toInt)
-        val on = set == "on"
-        CuboidStep(on, xr, yr, zr)
 
-  case class Position(x: Int, y: Int, z: Int) derives CanEqual:
+  case class Box(x: Int, y: Int, z: Int) derives CanEqual:
 
-    def +(that: Position): Position =
-      Position(x + that.x, y + that.y, z + that.z)
+    def +(that: Box): Box =
+      Box(x + that.x, y + that.y, z + that.z)
 
-    def <=(that: Position): Boolean =
+    def <=(that: Box): Boolean =
       x <= that.x && y <= that.y && z <= that.z
 
-    def min(that: Position): Position =
-      Position(x.min(that.x), y.min(that.y), z.min(that.z))
+    def min(that: Box): Box =
+      Box(x.min(that.x), y.min(that.y), z.min(that.z))
 
-    def max(that: Position): Position =
-      Position(x.max(that.x), y.max(that.y), z.max(that.z))
+    def max(that: Box): Box =
+      Box(x.max(that.x), y.max(that.y), z.max(that.z))
 
-  case class Cuboid(all: Map[Position,Boolean]):
-
-    def getOrElse(p: Position, b: Boolean): Boolean =
-      all.getOrElse(p, b)
-
-    def update(pos: Position, bool: Boolean): Cuboid =
-      map((p,b) => if (pos == p) bool else b)
-
-    def update(g: Cuboid): Cuboid =
-      map((p,b) => g.getOrElse(p, b))
-
-    def map(f: (Position,Boolean) => Boolean): Cuboid =
-      Cuboid(all.map((p, a) => p -> f(p,a)))
-
-  object Cuboid:
-
-    val init: Cuboid = cuboid(-50 to 50, -50 to 50, -50 to 50)(false)
-
-    def cuboid(xr: Range, yr: Range, zr: Range)(b: Boolean): Cuboid =
-      val all =
-        for
-          x <- xr
-          y <- yr
-          z <- zr
-        yield
-          Position(x, y, z)
-      Cuboid(all.groupMapReduce(identity)(_ => b)(_ && _))
-
-    def cuboid(s: CuboidStep): Cuboid =
-      cuboid(s.xr, s.yr, s.zr)(s.on)
-
-    def inside(r: Range): Boolean =
-      r.start >= -50 && r.end <= 50
-
-    def inside(s: CuboidStep): Boolean =
-      inside(s.xr) && inside(s.yr) && inside(s.zr)
-
-    def reboot(steps: Vector[CuboidStep], grid: Cuboid = init): Cuboid =
-      steps.filter(inside).foldLeft(grid)((g,s) => g.update(cuboid(s)))
-
-  case class Cube(min: Position, max: Position):
+  case class Cube(min: Box, max: Box):
 
     def size: Long =
       val xs = max.x - min.x + 1L
@@ -98,37 +46,30 @@ object Day22 extends AoC:
   
   object Cube:
 
+    def within(cube: Cube): Boolean =
+      Box(-50, -50, -50) <= cube.min && cube.max <= Box(50, 50, 50)
+
+    extension (count: (Cube, Int))
+      def cube: Cube = count._1
+      def count: Int = count._2
+
     def reboot(steps: Vector[CubeStep]): Long =
+      val counts = steps.foldLeft(Map.empty[Cube, Int]): (result, step) =>
+        val removals  = result.toVector.flatMap((cube, count) => (step.cube intersect cube).map(_ -> -count))
+        val additions = if step.on then Vector(step.cube -> 1) else Vector.empty
+        (removals ++ additions)
+          .foldLeft(result): (result, change) =>
+            result.updated(change.cube, result.getOrElse(change.cube, 0) + change.count)
+          .filterNot(_.count == 0)
+      counts.map((cube, n) => cube.size * n).sum
 
-      @tailrec
-      def go(splits: Vector[(CubeStep,Set[Int])], signum: Int, found: Long): Long =
-        val count = splits.map((s,_) => if s.on then s.cube.size else 0L).sum
-        val acc   = found + signum * count
+  lazy val steps: Vector[CubeStep] =
+    lines.collect:
+      case StepLit(on, x0, x1, y0, y1, z0, z1) =>
+        val min = Box(x0.toInt, y0.toInt, z0.toInt)
+        val max = Box(x1.toInt, y1.toInt, z1.toInt)
+        val set = on == "on"
+        CubeStep(set, Cube(min, max))
 
-        if splits.nonEmpty then
-          val todo: Vector[(CubeStep,Set[Int])] =
-            for
-              (split, indices) <- splits
-              (step, index)    <- steps.zipWithIndex
-              if index > indices.max && (split.on || !step.on)
-              intersection     <- split.cube intersect step.cube
-            yield
-              (CubeStep(step.on || split.on, intersection), indices + index)
-          go(todo, -signum, acc)
-        else
-          acc
-
-      val init = steps.zipWithIndex.map((step,index) => (step, Set(index)))
-      go(init, +1, 0L)
-
-  lazy val cubeSteps: Vector[CubeStep] =
-    lines
-      .map:
-        case StepLit(on, x0, x1, y0, y1, z0, z1) =>
-          val min = Position(x0.toInt, y0.toInt, z0.toInt)
-          val max = Position(x1.toInt, y1.toInt, z1.toInt)
-          val set = on == "on"
-          CubeStep(set, Cube(min, max))
-
-  override lazy val answer1: Int  = Cuboid.reboot(cuboidSteps).all.values.count(identity)
-  override lazy val answer2: Long = Cube.reboot(cubeSteps)
+  override lazy val answer1: Int  = Cube.reboot(steps.filter(step => Cube.within(step.cube))).toInt
+  override lazy val answer2: Long = Cube.reboot(steps)
