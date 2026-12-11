@@ -2,25 +2,13 @@ package aoc2021
 
 import nmcb.*
 
-import scala.annotation.tailrec
 import scala.util.matching.Regex
 
 object Day22 extends AoC:
 
-  case class CuboidStep(on: Boolean, xr: Range, yr: Range, zr: Range)
-
   val StepLit: Regex =
     """(on|off) x=([-+]?\d+)..([-+]?\d+),y=([-+]?\d+)..([-+]?\d+),z=([-+]?\d+)..([-+]?\d+)""".r
 
-  val cuboidSteps: Vector[CuboidStep] =
-    lines.collect:
-      case StepLit(set, x0, x1, y0, y1, z0, z1) =>
-        import math.*
-        val xr = min(x0.toInt, x1.toInt) to max(x0.toInt, x1.toInt)
-        val yr = min(y0.toInt, y1.toInt) to max(y0.toInt, y1.toInt)
-        val zr = min(z0.toInt, z1.toInt) to max(z0.toInt, z1.toInt)
-        val on = set == "on"
-        CuboidStep(on, xr, yr, zr)
 
   case class Position(x: Int, y: Int, z: Int) derives CanEqual:
 
@@ -36,45 +24,6 @@ object Day22 extends AoC:
     def max(that: Position): Position =
       Position(x.max(that.x), y.max(that.y), z.max(that.z))
 
-  case class Cuboid(all: Map[Position,Boolean]):
-
-    def getOrElse(p: Position, b: Boolean): Boolean =
-      all.getOrElse(p, b)
-
-    def update(pos: Position, bool: Boolean): Cuboid =
-      map((p,b) => if (pos == p) bool else b)
-
-    def update(g: Cuboid): Cuboid =
-      map((p,b) => g.getOrElse(p, b))
-
-    def map(f: (Position,Boolean) => Boolean): Cuboid =
-      Cuboid(all.map((p, a) => p -> f(p,a)))
-
-  object Cuboid:
-
-    val init: Cuboid = cuboid(-50 to 50, -50 to 50, -50 to 50)(false)
-
-    def cuboid(xr: Range, yr: Range, zr: Range)(b: Boolean): Cuboid =
-      val all =
-        for
-          x <- xr
-          y <- yr
-          z <- zr
-        yield
-          Position(x, y, z)
-      Cuboid(all.groupMapReduce(identity)(_ => b)(_ && _))
-
-    def cuboid(s: CuboidStep): Cuboid =
-      cuboid(s.xr, s.yr, s.zr)(s.on)
-
-    def inside(r: Range): Boolean =
-      r.start >= -50 && r.end <= 50
-
-    def inside(s: CuboidStep): Boolean =
-      inside(s.xr) && inside(s.yr) && inside(s.zr)
-
-    def reboot(steps: Vector[CuboidStep], grid: Cuboid = init): Cuboid =
-      steps.filter(inside).foldLeft(grid)((g,s) => g.update(cuboid(s)))
 
   case class Cube(min: Position, max: Position):
 
@@ -98,28 +47,17 @@ object Day22 extends AoC:
   
   object Cube:
 
+    def inside(cube: Cube): Boolean =
+      Position(-50, -50, -50) <= cube.min && cube.max <= Position(50, 50, 50)
+
     def reboot(steps: Vector[CubeStep]): Long =
-
-      @tailrec
-      def go(splits: Vector[(CubeStep,Set[Int])], signum: Int, found: Long): Long =
-        val count = splits.map((s,_) => if s.on then s.cube.size else 0L).sum
-        val acc   = found + signum * count
-
-        if splits.nonEmpty then
-          val todo: Vector[(CubeStep,Set[Int])] =
-            for
-              (split, indices) <- splits
-              (step, index)    <- steps.zipWithIndex
-              if index > indices.max && (split.on || !step.on)
-              intersection     <- split.cube intersect step.cube
-            yield
-              (CubeStep(step.on || split.on, intersection), indices + index)
-          go(todo, -signum, acc)
-        else
-          acc
-
-      val init = steps.zipWithIndex.map((step,index) => (step, Set(index)))
-      go(init, +1, 0L)
+      val counts = steps.foldLeft(Map.empty[Cube, Int]): (acc, step) =>
+        val removals = acc.toVector.flatMap((cube, count) => (step.cube intersect cube).map(_ -> -count))
+        val additions = if step.on then Vector(step.cube -> 1) else Vector.empty
+        val updated = (removals ++ additions).foldLeft(acc): (m, change) =>
+          m.updated(change._1, m.getOrElse(change._1, 0) + change._2)
+        updated.filter((_, n) => n != 0)
+      counts.map((cube, n) => cube.size * n).sum
 
   lazy val cubeSteps: Vector[CubeStep] =
     lines
@@ -130,5 +68,5 @@ object Day22 extends AoC:
           val set = on == "on"
           CubeStep(set, Cube(min, max))
 
-  override lazy val answer1: Int  = Cuboid.reboot(cuboidSteps).all.values.count(identity)
+  override lazy val answer1: Int  = Cube.reboot(cubeSteps.filter(step => Cube.inside(step.cube))).toInt
   override lazy val answer2: Long = Cube.reboot(cubeSteps)
