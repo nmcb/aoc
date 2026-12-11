@@ -4,7 +4,6 @@ import nmcb.predef.*
 
 import java.lang.System.*
 import scala.Option.when
-import scala.annotation.tailrec
 import scala.collection.*
 import scala.util.*
 
@@ -50,82 +49,45 @@ object FriedmanNumber:
       )
 
 
-  sealed trait ComputationOrder derives CanEqual:
+  private val arithmeticOperations: Vector[Operation] =
+    Operation.all.filterNot(_ == Concatenation)
 
-    def isConcat: Boolean =
-      @tailrec
-      def loop(nodes: List[ComputationOrder]): Boolean =
-        nodes match
-          case Nil                                          => true
-          case BinaryOperation(l, r, Concatenation) :: rest => loop(l :: r :: rest)
-          case Value(_) :: rest                             => loop(rest)
-          case _                                            => false
-      loop(List(this))
+  private def splits(digits: Vector[Int]): Vector[(Vector[Int], Vector[Int])] =
+    for
+      mask <- (1 until (1 << digits.size) - 1).toVector
+      left  = digits.indices.filter(i => (mask & (1 << i)) != 0).map(digits).toVector
+      right = digits.indices.filter(i => (mask & (1 << i)) == 0).map(digits).toVector
+    yield (left, right)
 
-    def compute: Option[Int] =
-      this.runtimeChecked match
-        case Value(v)                             => Some(v)
-        case BinaryOperation(l, r, Concatenation) => when(l.isConcat && r.isConcat)(s"${l.compute.get}${r.compute.get}".toInt)
-        case BinaryOperation(l, r, o)             => l.compute.flatMap(lr => r.compute.flatMap(rr => o.run(lr, rr)))
+  private val concatenationsMemo = Memo.empty[Vector[Int], Set[Int]]
+  private def concatenations(digits: Vector[Int]): Set[Int] =
+    concatenationsMemo.memoize(digits):
+      if digits.size == 1 then Set(digits.head)
+      else
+        splits(digits).flatMap: (left, right) =>
+          for
+            l <- concatenations(left)
+            r <- concatenations(right)
+          yield s"$l$r".toInt
+        .toSet
 
-    def bind(operations: Vector[Operation], arguments: Vector[Int]): ComputationOrder =
-      val (result, _, _) = bindRecursively(operations, arguments)
-      result
-
-    private def bindRecursively(operations: Vector[Operation], arguments: Vector[Int]): (ComputationOrder, Vector[Operation], Vector[Int]) =
-      this match
-        case Value(v) =>
-          (Value(arguments.head), operations, arguments.tail)
-        case BinaryOperation(l, r, v) =>
-          val (fl, ol, al) = l.bindRecursively(operations.tail, arguments)
-          val (fr, or, ar) = r.bindRecursively(ol, al)
-          (BinaryOperation(fl, fr, operations.head), or, ar)
-
-  case class Value(v: Int = 0)                                                              extends ComputationOrder
-  case class BinaryOperation(l: ComputationOrder, r: ComputationOrder, o: Operation = null) extends ComputationOrder
-
-
-  private val possibleOperationsMemo = Memo.empty[Int, Vector[Vector[Operation]]]
-  def possibleOperations(size: Int): Vector[Vector[Operation]] =
-    possibleOperationsMemo.memoize(size):
-      Vector
-        .fill(size)(Operation.all)
-        .flatten
-        .combinations(size).flatMap(_.permutations)
-        .filter(_.count(_ == Concatenation) != size)
-        .distinct
-        .toVector
-
-  private val possibleDigitSequencesMemo = Memo.empty[Vector[Int], Vector[Vector[Int]]]
-  def possibleDigitSequences(digits: Vector[Int]): Vector[Vector[Int]] =
-    possibleDigitSequencesMemo.memoize(digits):
-      digits
-        .combinations(digits.length)
-        .flatMap(_.permutations)
-        .distinct
-        .toVector
-
-  private val possibleComputationOrdersMemo = Memo.empty[Int, Vector[ComputationOrder]]
-  def possibleComputationOrders(size: Int): Vector[ComputationOrder] =
-    possibleComputationOrdersMemo.memoize(size):
-      size match
-        case 0 => Vector.empty
-        case 1 => Vector(Value())
-        case n =>
-          (0 until size).toVector.flatMap: leftSize =>
-            for
-              t1 <- possibleComputationOrders(leftSize)
-              t2 <- possibleComputationOrders(size - leftSize - 1)
-            yield
-              BinaryOperation(t1, t2)
-
+  private val computationsMemo = Memo.empty[Vector[Int], Set[Int]]
+  private def computations(digits: Vector[Int]): Set[Int] =
+    computationsMemo.memoize(digits):
+      splits(digits).flatMap: (left, right) =>
+        val leftValues: Set[Int]  = concatenations(left) ++ computations(left)
+        val rightValues: Set[Int] = concatenations(right) ++ computations(right)
+        for
+          l <- leftValues
+          r <- rightValues
+          o <- arithmeticOperations
+          v <- o.run(l, r)
+        yield v
+      .toSet
 
   def isFriedmanNumber(number: Int): Boolean =
-    val digits: Vector[Int] = number.toString.toVector.map(_.asDigit)
-    possibleOperations(digits.length - 1).exists: operations =>
-        possibleDigitSequences(digits).exists: sequence =>
-          possibleComputationOrders(operations.size + sequence.size).exists: order =>
-            order.bind(operations, sequence).compute.contains(number)
+    val digits: Vector[Int] = number.toString.toVector.map(_.asDigit).sorted
+    computations(digits).contains(number)
 
   def sieve(max: Int): Seq[Int] =
     (0 to max).filter(isFriedmanNumber)
