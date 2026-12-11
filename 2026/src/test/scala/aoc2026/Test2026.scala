@@ -43,3 +43,7 @@ class Test2026 extends AnyFunSuite:
   test("Day 10: Icy Expanse"):
     assertResult(38725779456L)(Day10.answer1)
     assertResult(1069376000L)(Day10.answer2)
+
+  test("Day 11: Sprawling Warehouse"):
+    assertResult(1997740)(Day11.answer1)
+    assertResult(217035305109676L)(Day11.answer2)
