@@ -133,7 +133,7 @@ object Grid:
 
   def fill[A](sizeX: Int, sizeY: Int, default: A): Grid[A] =
     Grid(Vector.fill(sizeX, sizeY)(default))
-
+  
   extension [A](g: (Pos, Pos, Grid[A]))
     def from: Pos = g._1
     def to: Pos   = g._2
