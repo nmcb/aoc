@@ -66,6 +66,9 @@ object predef:
     def elementCount[N](using numeric: Numeric[N]): Vector[(A, N)] =
       countElements.toVector
 
+    def combinations2: Iterator[(A, A)] =
+      i.toVector.combinations(2).map(c => (c.head, c.last))
+
   
   extension (s: String)
     def leftPadTo(length: Int, char: Char): String =
