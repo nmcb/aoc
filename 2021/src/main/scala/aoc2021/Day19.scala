@@ -33,19 +33,38 @@ object Day19 extends AoC:
        Vec3(+x , +z, -y), Vec3(-y, +z, -x), Vec3(-x, +z, +y), Vec3(+y, +z, +x),
      )
 
+  /**
+   * For each orientation we count how often each offset between a known beacon and a reported
+   * beacon occurs.  As both are sets, that count equals the number of beacons that overlap when
+   * the report is translated by that offset, so we don't need to translate and count the whole
+   * report for every pair of beacons.
+   */
   def find(beacons: Set[Vec3], scanner: Scanner): Option[(transposed: Set[Vec3], position: Vec3)] =
+    import collection.mutable
+
+    def position(transposed: Set[Vec3]): Option[Vec3] =
+      val counts = mutable.HashMap.empty[Vec3, Int]
+      val result =
+        for
+          local    <- beacons.iterator
+          remote   <- transposed.iterator
+          position  = remote - local
+          count     = counts.getOrElse(position, 0) + 1
+          _         = counts.update(position, count)
+          if count >= 10
+        yield
+          position
+      result.nextOption()
+
     val result =
       for
         transposed <- scanner.report.map(orientations).transpose.map(_.toSet).iterator
-        local      <- beacons
-        remote     <- transposed
-        position    = remote - local
-        if transposed.map(_ + position).count(beacons) >= 10
+        position   <- position(transposed)
       yield
         (transposed = transposed.map(_ + position), position = position)
-    
+
     result.nextOption()
-  
+
   def solve(scanners: Vector[Scanner]): (beacons: Set[Vec3], positions: Set[Vec3]) =
 
     @tailrec
