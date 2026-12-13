@@ -1,7 +1,7 @@
 package aoc2021
 
 import nmcb.*
-import nmcb.pos.{*, given}
+import nmcb.pos.*
 
 import scala.math.Integral.Implicits.infixIntegralOps
 
@@ -10,8 +10,8 @@ object Day15 extends AoC:
   val grid: Grid[Int] = Grid.fromLines(lines).map(_.asDigit)
 
   def solve(grid: Grid[Int]): Int =
-    Dijkstra
-      .run(grid.minPos, grid.toMap)
+    Paths
+      .dijkstra[Pos, Int](grid.minPos, grid.toMap)
       .distanceTo(grid.maxPos)
       .getOrElse(sys.error(s"no path from ${grid.minPos} to ${grid.maxPos}"))
 

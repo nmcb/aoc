@@ -161,8 +161,9 @@ object predef:
 
       val Seq(c1, c2, c3, c4) = graph.filter((_, ns) => ns.size == 2).keys.toSeq
       val nw: A = c1
-      val se: A = Seq(c2, c3, c4).maxBy(id => Dijkstra.runWithUnitDistances(nw, graph).pathTo(id).size)
+      val search = Paths.dijkstra[A, Int](nw, n => graph(n).map(m => (m, 1)))
+      val se: A = Seq(c2, c3, c4).maxBy(id => search.pathTo(id).size)
       val Seq(ne: A, _: A) = Seq(c2, c3, c4).filterNot(_ == se)
 
-      val row = Dijkstra.runWithUnitDistances(nw, graph).pathTo(ne).foldLeft(Vector(nw))(_ :+ _.to)
+      val row = search.pathTo(ne)
       loop(graph.keys.toSet -- row, Vector(row), row.toSet)

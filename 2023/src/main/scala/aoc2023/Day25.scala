@@ -3,8 +3,6 @@ package aoc2023
 import nmcb.*
 import nmcb.predef.*
 
-import scala.collection.mutable
-
 object Day25 extends AoC:
 
   type Component = String
@@ -38,25 +36,8 @@ object Day25 extends AoC:
 
   val remove = ignoreProd
   val purged = remove.foldLeft(connections)(_ disconnect _)
-  val group0 = Dijkstra.reachable(remove(0).left, purged.connectedTo)
+  val group0 = Paths.reachable(remove(0).left, purged.connectedTo)
   val group1 = purged.components -- group0
-
-
-  object Dijkstra:
-    def reachable[N](from: N, edges: N => Set[N]): Set[N] =
-      val found = mutable.Map.empty[N, Int]
-      val todo  = mutable.Queue.empty[(Int, N)]
-      todo.enqueue((0, from))
-      while todo.nonEmpty do
-        val (dist, node) = todo.dequeue()
-        if !found.contains(node) then
-          found(node) = dist
-          def process(newNode: N): Unit =
-            if !found.contains(newNode) then
-              val newDist = dist + 1
-              todo.enqueue((newDist, newNode))
-          edges(node).iterator.foreach(process)
-      found.keys.toSet
 
 
   /**

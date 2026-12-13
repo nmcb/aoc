@@ -23,10 +23,10 @@ object Day12 extends AoC:
           result
         else
           val node      = todo.keys.head
-          val reachable = Dijkstra.reachable(node, todo)
+          val reachable = Paths.reachable(node, todo)
           val next      = todo.removedAll(reachable)
           loop(next, result + 1)
       loop(graph)
 
-  override lazy val answer1: Int = Dijkstra.reachable(0, graph).size
+  override lazy val answer1: Int = Paths.reachable(0, graph).size
   override lazy val answer2: Int = graph.groups

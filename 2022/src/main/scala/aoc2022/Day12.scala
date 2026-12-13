@@ -2,11 +2,9 @@ package aoc2022
 
 import nmcb.*
 import nmcb.predef.*
-import nmcb.pos.{*, given}
+import nmcb.pos.*
 
 object Day12 extends AoC:
-
-  import Dijkstra.*
 
   val grid: Grid[Char] = Grid.fromLines(lines)
   val from: Pos        = grid.findOne('S')
@@ -30,21 +28,17 @@ object Day12 extends AoC:
 
   extension (grid: Grid[Char])
 
-    def toGraph: Graph[Pos] =
-      Graph.fromEdges:
-        for
-          from   <- grid.positions.toVector
-          to     <- from.adjoint4.filter(grid.within)
-          weight <- weight(from, to)
-        yield
-          Edge(from, to, weight)
+    def toGraph: Map[Pos, Vector[(Pos, Int)]] =
+      Map.from:
+        grid.positions.toVector.map: from =>
+          from -> from.adjoint4.filter(grid.within).flatMap(to => weight(from, to).map(w => to -> w)).toVector
 
-  def solve(from: Pos, to: Pos, graph: Graph[Pos]): Option[Int] =
-    val path = Dijkstra.run(from, graph).pathTo(to)
-    Option.when(path.nonEmpty)(path.length)
+  def solve(from: Pos, to: Pos, graph: Map[Pos, Vector[(Pos, Int)]]): Option[Int] =
+    val path = Paths.dijkstra[Pos, Int](from, current => graph.getOrElse(current, Vector.empty)).pathTo(to)
+    Option.when(path.nonEmpty)(path.length - 1)
 
 
-  val graph: Graph[Pos] = grid.toGraph
+  val graph: Map[Pos, Vector[(Pos, Int)]] = grid.toGraph
   val starts: Set[Pos]  = grid.filter(p => p.right == 'a' || p.right == 'S').map(_.left)
 
   override lazy val answer1: Int = solve(from, to, graph).getOrElse(sys.error(s"no path from $from to $to"))

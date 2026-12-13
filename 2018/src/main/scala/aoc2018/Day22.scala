@@ -98,24 +98,7 @@ object Day22 extends AoC:
 
   /** a-star with manhattan distance as heuristic */
   def travelTime(from: State, to: State): Int =
-    val times = collection.mutable.Map(from -> 0)
-    val queue = collection.mutable.PriorityQueue(from -> 0)(using Ordering.by[(State, Int), Int](_.right).reverse)
-
-    def heuristic(state: State) =
-      state.region manhattan to.region
-
-    while queue.nonEmpty do
-      val (current, _) = queue.dequeue()
-
-      if current == to then return times(to)
-
-      current.actions.foreach: (neighbour,delta) =>
-        val total = times(current) + delta
-        if !times.contains(neighbour) || total < times(neighbour) then
-          times(neighbour) = total
-          val priority = total + heuristic(neighbour)
-          queue.enqueue(neighbour -> priority)
-    -1
+    Paths.aStar(from, _.actions, state => state.region manhattan to.region, _ == to).distance.getOrElse(-1)
 
   override lazy val answer1: Int = sumOfRiskLevels(Region.mouth, Region.target)
   override lazy val answer2: Int = travelTime(State.initial, State.target)

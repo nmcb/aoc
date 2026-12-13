@@ -65,17 +65,7 @@ object Day20 extends AoC:
     portals.flatten.toMap
 
   def bfs(start: Pos, maze: Map[Pos, Char]): Map[Pos, Int] =
-    val cost = collection.mutable.Map(start -> 0)
-    val todo = collection.mutable.Queue(start)
-    while todo.nonEmpty do
-      val current = todo.dequeue()
-      Pos.offset4
-        .map(current + _)
-        .filter(next => maze(next) == '.' && cost(current) + 1 < cost.getOrElse(next, Int.MaxValue))
-        .foreach: next =>
-          cost.update(next, cost(current) + 1)
-          todo.enqueue(next)
-    cost.toMap
+    Paths.bfs(start, current => Pos.offset4.map(_ + current).filter(p => maze(p) == '.')).distances
 
   def explore(lines: Seq[String], recursive: Boolean): Int =
     val routes = portalToPortalRoutes(lines)

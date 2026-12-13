@@ -29,8 +29,8 @@ object Day16 extends AoC:
         valve2 <- valves.map(_.name)
         if valve1 != valve2
       yield
-        (valve1, valve2) -> Dijkstra
-          .runWithUnitDistances(valve1, reachability)
+        (valve1, valve2) -> Paths
+          .bfs(valve1, reachability)
           .distanceTo(valve2)
           .getOrElse(sys.error(s"no path from $valve1 to $valve2"))
 

@@ -4,8 +4,6 @@ import nmcb.*
 import nmcb.predef.*
 import nmcb.pos.{*, given}
 
-import scala.util.control.Breaks._
-
 object Day24 extends AoC:
 
   type Grid      = Set[Pos]
@@ -38,26 +36,7 @@ object Day24 extends AoC:
     /** breath first search */
     def distance(start: Pos, end: Pos): Int =
       distancesMemo.memoize((start, end)):
-        import scala.collection.*
-        val steps = mutable.Map(start -> 0)
-        val todo  = mutable.Queue(start)
-
-        var result: Int = 0
-        breakable:
-          while todo.nonEmpty do
-            val current = todo.dequeue()
-
-            if current == end then
-              result = steps(current)
-              break()
-
-            val update  = steps(current) + 1
-
-            current.adjoint4.intersect(grid).foreach: next =>
-              if !steps.contains(next) || update < steps(next) then
-                steps(next) = update
-                todo.enqueue(next)
-        result
+        Paths.bfs(start, _.adjoint4.intersect(grid), _ == end).distance.getOrElse(0)
 
     def distances(nodes: Nodes): Distances =
       nodes.transform: (_, start) =>

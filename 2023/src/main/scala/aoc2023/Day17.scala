@@ -1,8 +1,7 @@
 package aoc2023
 
 import nmcb.*
-import nmcb.predef.*
-import nmcb.pos.{*, given}
+import nmcb.pos.*
 
 object Day17 extends AoC:
 
@@ -25,7 +24,7 @@ object Day17 extends AoC:
       val start  = (current = Pos.origin, direction = Pos.origin, steps = 0)
       val target = (n: Crucible) => n.current == (city.sizeX - 1, city.sizeY - 1) && canStop(n)
 
-      Dijkstra.run(start, target, reachable).map(_.right)
+      Paths.dijkstra[Crucible, Int](start, reachable, target).distance
 
   extension (c: Crucible)
 

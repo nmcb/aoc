@@ -2,7 +2,6 @@ package aoc2016
 
 import nmcb.*
 import scala.collection.*
-import scala.collection.immutable.Map
 
 object Day11 extends AoC:
 
@@ -60,18 +59,7 @@ object Day11 extends AoC:
 
   /** breadth first search */
   def solve(start: Area): Int =
-    val todo  = mutable.Queue(start)
-    val steps = mutable.Map(start -> 0)
-
-    while todo.nonEmpty do
-      val current = todo.dequeue()
-      val cost    = steps(current) + 1
-      current.candidates.filter(_.valid).foreach: next =>
-        if !steps.contains(next) || cost < steps(next) then
-          steps.update(next, cost)
-          todo.enqueue(next)
-
-    steps(steps.keys.filter(_.finished).head)
+    Paths.bfs(start, _.candidates.filter(_.valid), _.finished).distance.get
 
   lazy val init: Area =
     val microchip = "microchip".r
