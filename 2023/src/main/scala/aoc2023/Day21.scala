@@ -45,24 +45,38 @@ object Day21 extends AoC:
       tile.peek(wrapX, wrapY)
 
 
-  case class InfiniteGarden(tile: Grid[Char], steps: Int, plots: Set[Pos]):
+  /**
+   * The garden is a bipartite graph, so the plots reachable in exactly `steps` steps are the plots
+   * with a shortest distance of at most `steps` and the same parity as `steps`.  We therefore only
+   * track the bfs frontier, i.e. the plots at distance `steps`, instead of all reachable plots.
+   *
+   * @param plots    the number of plots reachable in exactly `steps` steps
+   * @param others   the number of plots reachable in exactly `steps - 1` steps
+   * @param frontier the plots at distance `steps`
+   * @param previous the plots at distance `steps - 1`
+   */
+  case class InfiniteGarden(tile: Grid[Char], steps: Int, plots: Long, others: Long, frontier: Set[Pos], previous: Set[Pos]):
 
     def next: InfiniteGarden =
+      val found =
+        for
+          plot <- frontier
+          step <- plot.adjoint4
+          if !previous.contains(step) && tile.peekInfinite(step) != '#'
+        yield
+          step
       copy(
-        steps = steps + 1,
-        plots =
-          for
-            plot <- plots
-            step <- plot.adjoint4
-            if tile.peekInfinite(step) != '#'
-          yield
-            step
+        steps    = steps + 1,
+        plots    = others + found.size,
+        others   = plots,
+        frontier = found,
+        previous = frontier
       )
 
   object InfiniteGarden:
 
     def from(garden: Grid[Char]): InfiniteGarden =
-      InfiniteGarden(tile = garden, steps = 0, plots = Set(garden.findOne('S')))
+      InfiniteGarden(tile = garden, steps = 0, plots = 1, others = 0, frontier = Set(garden.findOne('S')), previous = Set.empty)
 
 
   case class Collector(tile: Grid[Char], steps: Long, tilePlotScan: Vector[Long] = Vector.empty):
@@ -72,7 +86,7 @@ object Day21 extends AoC:
 
     infix def add(garden: InfiniteGarden): Collector =
       if garden.steps % tile.size == tilesToSteps then
-        copy(tilePlotScan = tilePlotScan :+ garden.plots.size)
+        copy(tilePlotScan = tilePlotScan :+ garden.plots)
       else
         this
 
