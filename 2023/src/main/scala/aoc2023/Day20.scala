@@ -47,18 +47,19 @@ object Day20 extends AoC:
       (destinations.map((name, _, pulse)), this)
 
 
-  case class Machine(modules: Map[Name, Module], sent: Vector[Message] = Vector.empty):
+  case class Machine(modules: Map[Name, Module], lows: Long = 0L, highs: Long = 0L, sent: Vector[Message] = Vector.empty):
 
     def sent(message: Message): (Vector[Message], Machine) =
-      modules.get(message.to) match
+      val counted = if message.pulse == Low then copy(lows = lows + 1) else copy(highs = highs + 1)
+      counted.modules.get(message.to) match
         case Some(module) =>
           val (schedule, next) = module.receive(message.from, message.pulse)
-          (schedule, copy(modules = modules.updated(message.to, next), sent = sent :+ message))
+          (schedule, counted.copy(modules = counted.modules.updated(message.to, next), sent = sent :+ message))
         case None =>
-          (Vector.empty, copy(sent = sent :+ message))
+          (Vector.empty, counted.copy(sent = sent :+ message))
 
     def press: Machine =
-      process(Vector(("button", "broadcaster", Low)), this)
+      process(Vector(("button", "broadcaster", Low)), copy(sent = Vector.empty))
 
     @tailrec
     final def process(messages: Vector[Message], state: Machine): Machine =
@@ -69,7 +70,7 @@ object Day20 extends AoC:
         process(messages.tail ++ schedule, next)
 
     def result: Long =
-      sent.count(_.pulse == Low) * sent.count(_.pulse == High)
+      lows * highs
 
     def lcm(ls: Iterable[Long]): Long = ls.reduce(_ lcm _)
 
