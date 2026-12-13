@@ -50,21 +50,32 @@ object Day23 extends AoC:
     val to    = (grid.sizeX - 2, grid.sizeY - 1)
     val graph = grid.computeGraph(from, to)
 
-    // the following works but takes 10+ seconds to complete
-    //
-    // def loop(p: Pos, visited: Set[Pos], length: Int, longest: Int): Int =
-    //   if p == to then
-    //     length max longest
-    //   else
-    //     val lengths =
-    //       for
-    //         (next, distance) <- graph(p)
-    //         if !visited.contains(next)
-    //       yield
-    //         loop(next, visited + p, length + distance, longest)
-    //     (lengths :+ longest).max
-    //   loop(from, Set.empty, 0, 0)
-
+    /**
+     * The following works but takes 10+ seconds to complete.
+     *
+     * def loop(p: Pos, visited: Set[Pos], length: Int, longest: Int): Int =
+     *   if p == to then
+     *     length max longest
+     *   else
+     *     val lengths =
+     *       for
+     *         (next, distance) <- graph(p)
+     *         if !visited.contains(next)
+     *       yield
+     *         loop(next, visited + p, length + distance, longest)
+     *     (lengths :+ longest).max
+     *   loop(from, Set.empty, 0, 0)
+     *
+     * So we:
+     *
+     * - Index the graph nodes to Ints and stores edges in arrays, so the longest-path
+     *   search no longer uses maps, sets, or per-call vector allocations.
+     * - Visited nodes are tracked with a `Long` bitmask, guarded by a `require` for at
+     *   most 64 nodes.
+     * - When the exit has exactly one predecessor, reaching that node forces the final
+     *   step to the exit, which prunes the search. This holds for both the directed
+     *   part 1 graph and the undirected part 2 graph.
+     */
 
     // index the nodes, so the search runs on arrays with a bitmask of visited nodes
     val nodes = (graph.keySet ++ graph.values.flatten.map((next, _) => next)).toVector
