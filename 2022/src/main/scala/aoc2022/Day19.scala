@@ -2,7 +2,6 @@ package aoc2022
 
 import nmcb.*
 
-import scala.annotation.tailrec
 import scala.collection.parallel.CollectionConverters.*
 
 object Day19 extends AoC:
@@ -37,104 +36,94 @@ object Day19 extends AoC:
             geodeRobotCostObsidian = c6.toInt
           )
 
-  enum Material derives CanEqual:
-    case Ore
-    case Clay
-    case Obsidian
-    case Geode
+  /**
+   * Depth first search which jumps from robot build to robot build, instead of simulating every minute.
+   *
+   * - We never build more robots of a material than we can spend of that material per minute.
+   * - Geodes are counted when their robot is built, i.e. for all of the time remaining.
+   * - We prune when building a geode robot every remaining minute can't improve on the best found.
+   */
+  def simulate(blueprint: Blueprint, timeLimit: Int): Int =
+    import blueprint.*
 
-  import Material.*
+    var best = 0
 
-  case class Robot(material: Material) derives CanEqual
-  
-  case class MaterialStash(ore: Int = 0, clay: Int = 0, obsidian: Int = 0, geode: Int = 0)
+    /** minutes to wait until given cost can be paid, or a large number if it never can */
+    inline def wait(cost: Int, stash: Int, robots: Int): Int =
+      if stash >= cost then 0
+      else if robots == 0 then 1000
+      else (cost - stash + robots - 1) / robots
 
-  enum Build derives CanEqual:
-    case Nothing
-    case OreRobot
-    case ClayRobot
-    case ObsidianRobot
-    case GeodeRobot
+    def loop(time: Int, ore: Int, clay: Int, obsidian: Int, oreRobots: Int, clayRobots: Int, obsidianRobots: Int, geodes: Int): Unit =
+      if geodes > best then best = geodes
+      if geodes + time * (time - 1) / 2 > best then
 
-  import Build.*
-  
-  def buildActions(print: Blueprint, material: MaterialStash, robots: Vector[Robot]): Vector[Build] =
+        // geode robot
+        if obsidianRobots > 0 then
+          val elapsed = math.max(wait(geodeRobotCostOre, ore, oreRobots), wait(geodeRobotCostObsidian, obsidian, obsidianRobots)) + 1
+          val left    = time - elapsed
+          if left > 0 then
+            loop(
+              time           = left,
+              ore            = ore + elapsed * oreRobots - geodeRobotCostOre,
+              clay           = clay + elapsed * clayRobots,
+              obsidian       = obsidian + elapsed * obsidianRobots - geodeRobotCostObsidian,
+              oreRobots      = oreRobots,
+              clayRobots     = clayRobots,
+              obsidianRobots = obsidianRobots,
+              geodes         = geodes + left
+            )
 
-    import material.*
-    import print.*
+        // obsidian robot
+        if clayRobots > 0 && obsidianRobots < geodeRobotCostObsidian then
+          val elapsed = math.max(wait(obsidianRobotCostOre, ore, oreRobots), wait(obsidianRobotCostClay, clay, clayRobots)) + 1
+          val left    = time - elapsed
+          if left > 1 then
+            loop(
+              time           = left,
+              ore            = ore + elapsed * oreRobots - obsidianRobotCostOre,
+              clay           = clay + elapsed * clayRobots - obsidianRobotCostClay,
+              obsidian       = obsidian + elapsed * obsidianRobots,
+              oreRobots      = oreRobots,
+              clayRobots     = clayRobots,
+              obsidianRobots = obsidianRobots + 1,
+              geodes         = geodes
+            )
 
-    def robotsCreating(material: Material): Int =
-      robots.count(_ == Robot(material))
+        // clay robot
+        if clayRobots < obsidianRobotCostClay then
+          val elapsed = wait(clayRobotCost, ore, oreRobots) + 1
+          val left    = time - elapsed
+          if left > 2 then
+            loop(
+              time           = left,
+              ore            = ore + elapsed * oreRobots - clayRobotCost,
+              clay           = clay + elapsed * clayRobots,
+              obsidian       = obsidian + elapsed * obsidianRobots,
+              oreRobots      = oreRobots,
+              clayRobots     = clayRobots + 1,
+              obsidianRobots = obsidianRobots,
+              geodes         = geodes
+            )
 
-    import Option.*
+        // ore robot
+        if oreRobots < maxRobotCostOre then
+          val elapsed = wait(oreRobotCost, ore, oreRobots) + 1
+          val left    = time - elapsed
+          if left > 1 then
+            loop(
+              time           = left,
+              ore            = ore + elapsed * oreRobots - oreRobotCost,
+              clay           = clay + elapsed * clayRobots,
+              obsidian       = obsidian + elapsed * obsidianRobots,
+              oreRobots      = oreRobots + 1,
+              clayRobots     = clayRobots,
+              obsidianRobots = obsidianRobots,
+              geodes         = geodes
+            )
 
-    val buildOre      = when(ore >= oreRobotCost         && robotsCreating(Ore)  <= maxRobotCostOre)(OreRobot)
-    val buildClay     = when(ore >= clayRobotCost        && robotsCreating(Clay) <= obsidianRobotCostClay)(ClayRobot)
-    val buildObsidian = when(ore >= obsidianRobotCostOre && clay     >= obsidianRobotCostClay)(ObsidianRobot)
-    val buildGeode    = when(ore >= geodeRobotCostOre    && obsidian >= geodeRobotCostObsidian)(GeodeRobot)
-
-    val actions: Vector[Option[Build]] =
-      if      obsidian >= geodeRobotCostObsidian then Vector(buildGeode, Some(Nothing))
-      else if clay     >= obsidianRobotCostClay  then Vector(buildGeode, buildObsidian, Some(Nothing))
-      else if ore      >= maxRobotCostOre        then Vector(buildOre, buildClay, buildObsidian, buildGeode)
-      else                                            Vector(buildOre, buildClay, buildObsidian, buildGeode, Some(Nothing))
-
-    actions.flatten
-
-  def build(action: Build): Robot =
-    action.runtimeChecked match
-      case OreRobot      => Robot(Ore)
-      case ClayRobot     => Robot(Clay)
-      case ObsidianRobot => Robot(Obsidian)
-      case GeodeRobot    => Robot(Geode)
-
-  @tailrec
-  def produce(robots: Vector[Robot], stash: MaterialStash): MaterialStash =
-    import stash.*
-    robots.runtimeChecked match
-      case h +: t =>
-        h match
-          case Robot(Ore)      => produce(t, stash.copy(ore = ore + 1))
-          case Robot(Clay)     => produce(t, stash.copy(clay = clay + 1))
-          case Robot(Obsidian) => produce(t, stash.copy(obsidian = obsidian + 1))
-          case Robot(Geode)    => produce(t, stash.copy(geode = geode + 1))
-      case Vector() =>
-        stash
-
-  def consume(build: Build, print: Blueprint, stash: MaterialStash): MaterialStash =
-    import print.*
-    import stash.*
-    build match
-      case OreRobot      => stash.copy(ore = ore - oreRobotCost)
-      case ClayRobot     => stash.copy(ore = ore - clayRobotCost)
-      case ObsidianRobot => stash.copy(ore = ore - obsidianRobotCostOre, clay = clay - obsidianRobotCostClay)
-      case GeodeRobot    => stash.copy(ore = ore - geodeRobotCostOre, obsidian = obsidian - geodeRobotCostObsidian)
-      case Nothing       => stash
-
-  def simulate(
-    blueprint: Blueprint,
-    timeLimit: Int,
-    material: MaterialStash = MaterialStash(),
-    robots: Vector[Robot]   = Vector(Robot(Ore)),
-    max: Int                = 0,
-    time: Int               = 1
-  ): Int =
-
-    val updated: Int = material.geode + robots.count(_ == Robot(Geode))
-    val next: Int = if time == timeLimit && updated > max then updated else max
-
-    if time == timeLimit then updated else
-      buildActions(blueprint, material, robots).foldLeft(next): (score,action) =>
-        action match
-          case Nothing =>
-            val produced = produce(robots, material)
-            val scored   = simulate(blueprint, timeLimit, produced, robots, next, time + 1)
-            if scored > score then scored else score
-          case _ =>
-            val builds   = build(action)
-            val consumed = consume(action, blueprint, produce(robots, material))
-            val scored   = simulate(blueprint,timeLimit, consumed, builds +: robots, next, time + 1)
-            if scored > score then scored else score
+    loop(time = timeLimit, ore = 0, clay = 0, obsidian = 0, oreRobots = 1, clayRobots = 0, obsidianRobots = 0, geodes = 0)
+    best
 
 
   override lazy val answer1: Int = blueprints.par.map(print => simulate(print, 24) * print.index).sum
