@@ -35,15 +35,7 @@ object Day18 extends AoC:
     val min = boxes.reduce(_ min _) - Box(1,1,1)
     val max = boxes.reduce(_ max _) + Box(1,1,1)
 
-    @tailrec
-    def flood(todo: Vector[Box], visited: Set[Box] = Set.empty): Set[Box] =
-      todo.runtimeChecked match
-        case Vector() => visited
-        case box +: rest =>
-          val reached = box.neighbours.diff(boxes).diff(visited + box).filter(box => box >= min && box <= max)
-          flood(rest ++ reached, visited ++ reached + box)
-
-    val outer = flood(todo = Vector(min))
+    val outer = Paths.reachable(min, _.neighbours.filter(box => !boxes.contains(box) && box >= min && box <= max))
     boxes
       .toList
       .map(_.neighbours.count(outer.contains))

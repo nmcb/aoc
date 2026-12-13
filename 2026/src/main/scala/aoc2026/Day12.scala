@@ -319,17 +319,7 @@ object Day12 extends AoC:
 
     /** breadth first search through the mundane diagram */
     private def steps(from: Pos): Map[Pos, Long] =
-      val found = collection.mutable.Map(from -> 0L)
-      val queue = collection.mutable.Queue(from)
-      while queue.nonEmpty do
-        val current = queue.dequeue()
-        for
-          next <- current.adjWithinGrid(mundane, (_, c) => c == '.')
-          if !found.contains(next)
-        do
-          found(next) = found(current) + 1
-          queue.enqueue(next)
-      found.toMap
+      Paths.bfs(from, _.adjWithinGrid(mundane, (_, c) => c == '.')).distances.map((pos, distance) => pos -> distance.toLong)
 
     lazy val deployed: Distances =
       val open: Set[Pos] = mundane.findAll('.')
@@ -364,20 +354,6 @@ object Day12 extends AoC:
         val across     = Option.when(recursive.peekOption(next).exists(name => inner(name).contains(door)))(((next, door), 1L))
         through ++ across
 
-      def dijkstra(from: Node): Map[Node, Long] =
-        given Ordering[(distance: Long, node: Node)] = Ordering.by[(distance: Long, node: Node), Long](_.distance).reverse
-
-        val found = collection.mutable.Map(from -> 0L)
-        val queue = collection.mutable.PriorityQueue((distance = 0L, node = from))
-
-        while queue.nonEmpty do
-          val (steps, node) = queue.dequeue()
-          if steps == found(node) then
-            for (next, cost) <- neighbours(node) if found.get(next).forall(_ > steps + cost) do
-              found(next) = steps + cost
-              queue.enqueue((steps + cost, next))
-        found.toMap
-
       val nodes: Map[Node, Door] =
         val result =
           for
@@ -391,7 +367,7 @@ object Day12 extends AoC:
 
       connected:
         nodes.map: (from, door) =>
-          val found = dijkstra(from)
+          val found = Paths.dijkstra[Node, Long](from, neighbours).distances
           door -> (nodes - from).collect:
             case (to, target) if found.contains(to) => target -> found(to)
 

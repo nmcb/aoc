@@ -142,7 +142,5 @@ object Grid:
     def shortestPath: Vector[Pos] =
       import Pos.given
       given CanEqual[A, A] = CanEqual.derived
-      Dijkstra
-        .run(from, Dijkstra.Graph.fromGrid(cleared, cleared.peek(from)))
-        .pathTo(to)
-        .toTrail
+      val node = cleared.peek(from)
+      Paths.bfs(from, _.adjWithinGrid(cleared, (_, c) => c == node), _ == to).path

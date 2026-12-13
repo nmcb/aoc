@@ -4,7 +4,6 @@ import nmcb.*
 import nmcb.pos.{*, given}
 
 import scala.collection.*
-import scala.collection.immutable.Map
 
 object Day13 extends AoC:
 
@@ -23,34 +22,11 @@ object Day13 extends AoC:
 
   /** breadth first search */
   def solve1(start: Pos, target: Pos): Int =
-    val todo    = mutable.Queue(start)
-    val cache   = mutable.Map(start -> 0)
-    var current = todo.dequeue()
-
-    while current != target do
-      val steps = cache(current) + 1
-      current.candidates.filter(_.isOpen).foreach: next =>
-        if !cache.contains(next) || steps < cache(next) then
-          cache(next) = steps
-          todo.enqueue(next)
-      current = todo.dequeue()
-
-    cache(target)
+    Paths.bfs(start, _.candidates.filter(_.isOpen), _ == target).distance.get
 
   /** breadth first search */
   def solve2(start: Pos): Map[Pos, Int] =
-    val todo = mutable.Queue(start)
-    val cache = mutable.Map(start -> 0)
-
-    while todo.nonEmpty do
-      val current = todo.dequeue()
-      val cost = cache(current) + 1
-      current.candidates.filter(_.isOpen).foreach: next =>
-        if (!cache.contains(next) || cost < cache(next)) && cost <= 50 then
-          cache(next) = cost
-          todo.enqueue(next)
-
-    cache.toMap
+    Paths.bfs(start, _.candidates.filter(p => p.isOpen && (p.x - start.x).abs + (p.y - start.y).abs <= 50)).distances.filter(_._2 <= 50)
 
   override lazy val answer1: Int = solve1(start = (1, 1), target = (31, 39))
   override lazy val answer2: Int = solve2(start = (1,1)).size

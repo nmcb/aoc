@@ -4,8 +4,6 @@ import nmcb.*
 import nmcb.pos.*
 import nmcb.predef.*
 
-import scala.collection.mutable
-
 object Day10 extends AoC:
 
   /**
@@ -131,7 +129,7 @@ object Day10 extends AoC:
       val robot   = grid.findOne('@')
       val shelter = grid.findOne('S')
       val graph   = grid.toGraph
-      Dijkstra.runWithUnitDistances(robot, graph).pathTo(shelter).size
+      Paths.bfs(robot, graph, _ == shelter).distance.getOrElse(0)
 
   override lazy val answer1: Long = regions.map(_.toZones.map(_.countInstructions1).sum.toLong).product
 
@@ -378,17 +376,8 @@ object Day10 extends AoC:
       val dirs = Pos.offset4.toVector
 
       def distancesTo(moves: Vector[Vector[Int]], target: Int): Vector[Int] =
-        val dist = Array.fill(moves.head.size)(-1)
-        dist(target) = 0
-        val queue = mutable.Queue(target)
-        while queue.nonEmpty do
-          val cell = queue.dequeue()
-          for move <- moves do
-            val next = move(cell)
-            if dist(next) < 0 then
-              dist(next) = dist(cell) + 1
-              queue.enqueue(next)
-        dist.toVector
+        val distances = Paths.bfs(target, cell => moves.map(move => move(cell))).distances
+        Vector.tabulate(moves.head.size)(distances.getOrElse(_, -1))
 
       type State = (moves: Vector[Vector[Int]], start: Int, target: Int, distances: Vector[Int])
 
@@ -410,26 +399,6 @@ object Day10 extends AoC:
       def estimate(state: Vector[Int]): Int =
         state.indices.map(z => layouts(z).distances(state(z))).max
 
-      type Search = (estimate: Int, steps: Int, state: Vector[Int])
-
-      given Ordering[Search] = Ordering.by[Search, Int](t => -t.estimate)
-
-      val best  = mutable.Map(starts -> 0)
-      val queue = mutable.PriorityQueue.empty[Search]
-      var found = -1L
-
-      queue.enqueue((estimate(starts), 0, starts))
-
-      while found < 0 do
-        val search = queue.dequeue()
-        if search.state == goals then
-          found = search.steps
-        else if best(search.state) == search.steps then
-          for d <- dirs.indices do
-            val next = step(search.state, d)
-            if best.get(next).forall(_ > search.steps + 1) then
-              best(next) = search.steps + 1
-              queue.enqueue((search.steps + 1 + estimate(next), search.steps + 1, next))
-      found
+      Paths.aStar(starts, state => dirs.indices.map(d => (step(state, d), 1)), estimate, _ == goals).distance.map(_.toLong).getOrElse(-1L)
 
   override lazy val answer2: Long = regions.map(_.countInstructions2).product

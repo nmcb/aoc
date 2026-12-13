@@ -1,7 +1,7 @@
 package aoc2024
 
 import nmcb.*
-import nmcb.pos.{*, given}
+import nmcb.pos.*
 import nmcb.predef.*
 
 object Day21 extends AoC:
@@ -56,8 +56,8 @@ object Day21 extends AoC:
 
     def shortestPathMoves(from: Pos, to: Pos, robot: Int): Long =
       memo.memoize(from, to, robot):
-        Dijkstra
-          .breadthFirstSearch((from, Vector.empty[Button])):
+        Paths
+          .bfs((from, Vector.empty[Button])):
             case (p, pushes) if p == to => Right(
                 if robot < robots then
                   pointerMovesFor(pushes :+ Button.enter, robot + 1)

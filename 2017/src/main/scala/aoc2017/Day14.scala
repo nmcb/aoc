@@ -53,7 +53,7 @@ object Day14 extends AoC:
         regions
       else
         val square = todo.head
-        val region = Dijkstra.reachable(square, graph)
+        val region = Paths.reachable(square, graph)
         loop(todo -- region - square, regions + region)
     loop(used)
 
