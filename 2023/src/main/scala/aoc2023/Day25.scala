@@ -21,6 +21,10 @@ object Day25 extends AoC:
     def connectedTo(c: Component): Set[Component] =
       cs.filter(_.left == c).map(_.right) ++ cs.filter(_.right == c).map(_.left)
 
+    /** all connected components by component, computed once instead of filtering all connections per lookup */
+    def adjacent: Map[Component, Set[Component]] =
+      cs.flatMap((a,b) => Set(a -> b, b -> a)).groupMap(_.left)(_.right).withDefaultValue(Set.empty)
+
     infix def disconnect(c: Connection): Set[Connection] =
       cs.filterNot(_ == c)
 
@@ -28,15 +32,15 @@ object Day25 extends AoC:
       cs.flatMap((a,b) => Set(a, b))
 
 
-  // Human After All
-  Dot.showDOT(connections)
+  /** Human After All - shows the graph to find the connections to remove by eye, call explicitly as it is slow */
+  def visualise(): Unit = Dot.showDOT(connections)
 
   val ignoreTest = Vector("pzl" -> "hfx", "cmg" -> "bvb", "jqt" -> "nvd") // hardcoded :)
   val ignoreProd = Vector("xkz" -> "mvv", "gbc" -> "hxr", "tmt" -> "pnz") // also hardcoded ;)
 
   val remove = ignoreProd
   val purged = remove.foldLeft(connections)(_ disconnect _)
-  val group0 = Paths.reachable(remove(0).left, purged.connectedTo)
+  val group0 = Paths.reachable(remove(0).left, purged.adjacent)
   val group1 = purged.components -- group0
 
 
