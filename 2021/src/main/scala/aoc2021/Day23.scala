@@ -101,17 +101,32 @@ object Day23 extends AoC:
         val cost    = current.cost + ((pos - index).abs + 1 + current.roomMax - room.size) * spaceCost(room.head)
         Estate(current.roomMax, cost, hallway, rooms)
 
+  /**
+   * The cheapest remaining cost to finish only depends on the hallway and the rooms, not on the
+   * cost made so far, so we compute it once for every configuration we encounter.
+   */
   def shuffle(burrow: Estate): Int =
+    import collection.mutable
 
-    def move(current: Estate, energy: Option[Int]): Option[Int] =
+    type Configuration = (Vector[Char], Map[Char, Vector[Char]])
+
+    val cache = mutable.HashMap.empty[Configuration, Option[Int]]
+
+    /** the cheapest remaining cost to finish, if possible */
+    def move(current: Estate): Option[Int] =
       if current.finished then
-        Some(current.cost)
-      else if energy.exists(_ < current.cost) then
-        None
+        Some(0)
       else
-        paths(current).flatMap(move(_,energy)).minOption
+        val configuration = (current.hallway, current.rooms)
+        cache.get(configuration) match
+          case Some(result) =>
+            result
+          case None =>
+            val result = paths(current).flatMap(next => move(next).map(_ + next.cost - current.cost)).minOption
+            cache.update(configuration, result)
+            result
 
-    move(burrow, None).getOrElse(sys.error(s"not found"))
+    move(burrow).map(_ + burrow.cost).getOrElse(sys.error(s"not found"))
 
 
   override lazy val answer1: Int = shuffle(parsePart1(lines))
