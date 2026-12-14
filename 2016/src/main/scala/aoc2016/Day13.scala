@@ -1,7 +1,8 @@
 package aoc2016
 
 import nmcb.*
-import nmcb.pos.{*, given}
+import nmcb.pos.*
+import nmcb.predef.*
 
 import scala.collection.*
 
@@ -20,13 +21,17 @@ object Day13 extends AoC:
       p.adjoint4.filter(c => c.x >= 0 && c.y >= 0)
 
 
-  /** breadth first search */
   def solve1(start: Pos, target: Pos): Int =
-    Paths.bfs(start, _.candidates.filter(_.isOpen), _ == target).distance.get
+    Paths
+      .bfs[Pos](start, _.candidates.filter(_.isOpen), _ == target)
+      .distance
+      .get
 
-  /** breadth first search */
   def solve2(start: Pos): Map[Pos, Int] =
-    Paths.bfs(start, _.candidates.filter(p => p.isOpen && (p.x - start.x).abs + (p.y - start.y).abs <= 50)).distances.filter(_._2 <= 50)
+    Paths
+      .bfs[Pos](start, _.candidates.filter(p => p.isOpen && start.manhattanDistance(p) <= 50))
+      .distances
+      .filter(_.right <= 50)
 
   override lazy val answer1: Int = solve1(start = (1, 1), target = (31, 39))
-  override lazy val answer2: Int = solve2(start = (1,1)).size
+  override lazy val answer2: Int = solve2(start = (1, 1)).size

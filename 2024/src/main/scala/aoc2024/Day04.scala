@@ -27,7 +27,7 @@ object Day04 extends AoC:
       if length == 0 then
         result
       else
-        grid.read(length - 1, direction, direction(from), result :+ grid.peekOrElse(from, '.'))
+        grid.read(length - 1, direction, direction(from), result :+ grid.getOrElse(from, '.'))
 
     def startsXMAS(position: Pos): Int =
       List(N, E, S, W, NE, SE, NW, SW).foldLeft(0): (count, direction) =>

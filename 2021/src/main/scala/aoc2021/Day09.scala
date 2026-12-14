@@ -15,10 +15,10 @@ object Day09 extends AoC:
   extension (floor: Grid[Int])
 
     def neighbouringHeights(p: Pos): Set[PosHeight] =
-      p.adjoint4.flatMap(p => floor.peekOption(p).map(h => p -> h))
+      p.adjoint4.flatMap(p => floor.getOption(p).map(h => p -> h))
 
     def upstream(p: Pos): Set[Pos] =
-      neighbouringHeights(p).filter(ph => ph.right < 9 && ph.right > floor.peek(p)).map(_.element)
+      neighbouringHeights(p).filter(ph => ph.right < 9 && ph.right > floor.get(p)).map(_.element)
 
     def posHeights: Vector[PosHeight] =
       floor.elements.foldLeft(Vector.empty[PosHeight]):

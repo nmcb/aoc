@@ -17,25 +17,25 @@ case class Grid[+A](matrix: Vector[Vector[A]]):
     (for {x <- 0 until sizeX; y <- 0 until sizeY} yield (x, y)).toSet
 
   inline def elements[B >: A]: Set[(Pos, B)] =
-    positions.map(p => p -> peek(p))
+    positions.map(p => p -> get(p))
 
   inline def within(p: Pos): Boolean =
     p.withinBounds(minPos, maxPos)
 
-  inline def peek(p: Pos): A =
-    peek(p.x, p.y)
+  inline def get(p: Pos): A =
+    get(p.x, p.y)
 
-  inline def peek(x: Int, y: Int): A =
+  inline def get(x: Int, y: Int): A =
     matrix(y)(x)
 
   inline def contains[B >: A](p: Pos, a: B): Boolean =
-    peekOption(p).contains(a)
+    getOption(p).contains(a)
 
-  inline def peekOption(p: Pos): Option[A] =
+  inline def getOption(p: Pos): Option[A] =
     matrix.lift(p.y).flatMap(_.lift(p.x))
 
-  inline def peekOrElse[B >: A](p: Pos, default: => B): B =
-    peekOption(p).getOrElse(default)
+  inline def getOrElse[B >: A](p: Pos, default: => B): B =
+    getOption(p).getOrElse(default)
 
   inline def find[B >: A](a: B)(using CanEqual[A, B]): Option[Pos] =
     elements.find(_.element == a).map(_.pos)
@@ -102,7 +102,7 @@ case class Grid[+A](matrix: Vector[Vector[A]]):
     Grid(rotateMatrixCW(matrix))
 
   inline def toMap[B >: A]: Map[Pos, Set[(Pos, B)]] =
-    positions.map(p => p -> p.adjoint4.filter(within).map(n => n -> peek(n))).toMap
+    positions.map(p => p -> p.adjoint4.filter(within).map(n => n -> get(n))).toMap
 
 extension [A](matrix: Vector[Vector[A]])
   
@@ -142,5 +142,5 @@ object Grid:
     def shortestPath: Vector[Pos] =
       import Pos.given
       given CanEqual[A, A] = CanEqual.derived
-      val node = cleared.peek(from)
+      val node = cleared.get(from)
       Paths.bfs(from, _.adjWithinGrid(cleared, (_, c) => c == node), _ == to).path

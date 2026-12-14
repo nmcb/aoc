@@ -9,16 +9,16 @@ object Day19 extends AoC:
   case class Tracer(grid: Grid[Char], pos: Pos, dir: Pos):
 
     def char: Char =
-      grid.peekOrElse(pos, ' ')
+      grid.getOrElse(pos, ' ')
 
     def isPath: Boolean =
       char != ' '
 
     def next: Tracer =
-      grid.peekOrElse(pos + dir, ' ') match
+      grid.getOrElse(pos + dir, ' ') match
         case '+' =>
           val turns = Pos.offset4 - dir - (-dir)
-          val turn  = turns.findFirst(turn => grid.peekOrElse(pos + dir + turn, ' ') != ' ')
+          val turn  = turns.findFirst(turn => grid.getOrElse(pos + dir + turn, ' ') != ' ')
           copy(pos = pos + dir, dir = turn)
         case _ =>
           copy(pos = pos + dir, dir = dir)

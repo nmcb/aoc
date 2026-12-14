@@ -161,7 +161,7 @@ object pos:
       adjoint4.filter(_.withinBounds(min, max))
 
     def adjWithinGrid[A](g: Grid[A], filter: ((Pos,A)) => Boolean): Set[Pos] =
-      adjointWithinBounds(g.minPos, g.maxPos).filter(p => filter(p, g.peek(p)))
+      adjointWithinBounds(g.minPos, g.maxPos).filter(p => filter(p, g.get(p)))
 
     def withinBounds(min: Pos, max: Pos): Boolean =
       p.x >= min.x & p.x <= max.x & p.y >= min.y & p.y <= max.y

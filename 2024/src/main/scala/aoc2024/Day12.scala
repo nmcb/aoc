@@ -82,7 +82,7 @@ object Day12 extends AoC:
   extension (trees: Grid[Tree])
 
     def regionOf(pos: Pos): Region =
-      val tree = trees.peek(pos)
+      val tree = trees.get(pos)
 
       @tailrec
       def loop(todo: Set[Pos], region: Region): Region =

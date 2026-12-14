@@ -26,12 +26,12 @@ object Day10 extends AoC:
 
       def step(trail: Vector[Pos]): TrailHead =
         trail.last.adjoint4
-          .filter(n => g.within(n) && g.peek(n) == g.peek(trail.last) + 1)
+          .filter(n => g.within(n) && g.get(n) == g.get(trail.last) + 1)
           .map(p => trail :+ p)
 
       @tailrec
       def loop(trails: TrailHead, current: Int): TrailHead =
-        val result = trails.filter(trail => g.peek(trail.last) == current)
+        val result = trails.filter(trail => g.get(trail.last) == current)
         if current >= 9 then result else loop(result.flatMap(step), current + 1)
 
       loop(Set(Vector(head)), 0)

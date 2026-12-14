@@ -34,7 +34,7 @@ object Day18 extends AoC:
         if light(p).isOn then result + 1 else result
 
     def light(p: Pos): Light =
-      if overlay.contains(p) then on else grid.peek(p)
+      if overlay.contains(p) then on else grid.get(p)
 
     def neighbours(p: Pos): Vector[Light] =
       p.adjoint8.toVector.filter(grid.within).map(light)

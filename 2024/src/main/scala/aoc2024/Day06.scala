@@ -14,13 +14,13 @@ object Day06 extends AoC:
     @tailrec
     def walkGuard(pos: Pos, dir: Dir, result: Set[Pos] = Set.empty): Set[Pos] =
       val next = pos step dir
-      g.peekOrElse(next, ' ') match
+      g.getOrElse(next, ' ') match
         case ' ' => result + pos
         case '.' => walkGuard(next, dir, result + pos)
         case '#' => walkGuard(pos, dir.clockWise, result)
 
     def peekWithObstruction(p: Pos, obstruct: Pos): Char =
-        if p == obstruct then '#' else g.peekOrElse(p, ' ')
+        if p == obstruct then '#' else g.getOrElse(p, ' ')
 
     @tailrec
     def walkCircular(pos: Pos, dir: Dir, obstruct: Pos, visited: Set[(Pos, Dir)] = Set.empty): Boolean =

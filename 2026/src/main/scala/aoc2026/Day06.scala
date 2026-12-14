@@ -84,7 +84,7 @@ object Day06 extends AoC:
   def solve1(grid: Grid[Id]): Id =
     val centerX = grid.sizeX / 2
     val centerY = grid.sizeY / 2
-    grid.peek(centerX, centerY)
+    grid.get(centerX, centerY)
 
   override lazy val answer1: Int = solve1(grid)
 

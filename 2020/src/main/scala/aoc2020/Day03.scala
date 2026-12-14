@@ -11,7 +11,7 @@ object Day03 extends AoC:
   extension (grid: Grid[Char])
 
     def horizontalStretchedPeek(x: Int, y: Int): Option[Char] =
-      when(y < grid.sizeY)(grid.peek(x % grid.sizeX, y))
+      when(y < grid.sizeY)(grid.get(x % grid.sizeX, y))
 
     def walk(dx: Int, dy: Int): Long =
       @tailrec
