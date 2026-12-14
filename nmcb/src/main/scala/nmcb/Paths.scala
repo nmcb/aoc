@@ -18,7 +18,7 @@ final case class Paths[A, N](start: A, target: Option[A], distances: Map[A, N], 
     def build(node: A, nodes: List[A] = Nil): List[A] =
       parents.get(node) match
         case Some((from, _)) => build(from, node :: nodes)
-        case None => node :: nodes
+        case None            => node :: nodes
 
     if distances.contains(node) then build(node).toVector else Vector.empty
 
@@ -53,9 +53,9 @@ object Paths:
     type Work            = (estimation: N, weight: N, node: A)
     given Ordering[Work] = Ordering.by[Work, N](_.estimation).reverse
 
-    val distances        = mutable.Map(start -> N.zero)
-    val parents          = mutable.Map.empty[A, (A, N)]
-    val queue            = mutable.PriorityQueue.empty[Work]
+    val distances  = mutable.Map(start -> N.zero)
+    val parents    = mutable.Map.empty[A, (A, N)]
+    val queue      = mutable.PriorityQueue.empty[Work]
 
     queue.enqueue((estimation = heuristic(start), weight = N.zero, node = start))
 
