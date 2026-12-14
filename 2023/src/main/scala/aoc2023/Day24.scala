@@ -194,8 +194,9 @@ object Day24 extends AoC:
         s.copy(velocity = s.velocity - velocity)
 
     extension (ss: Seq[Stone])
+      /** lazy, as nearly all velocities are rejected after inspecting the first few stones */
       def reframe(velocity: Vec3): Seq[Stone] =
-        ss.map(_.reframe(velocity))
+        ss.to(LazyList).map(_.reframe(velocity))
 
     extension (d: Double)
       def toBigInt: BigInt =
@@ -248,6 +249,7 @@ object Day24 extends AoC:
 
       val found: Vec3 =
         search
+          .iterator
           .flatMap: velocity =>
             val translated = stones.reframe(velocity)
             collide(translated)
@@ -258,7 +260,7 @@ object Day24 extends AoC:
               .map: (location, v) =>
                 val z = calcT(translated(0), location) * (translated(0).velocity.z - v.z) + translated(0).location.z
                 Vec3(x = location.left, y = location.right, z = z)
-          .head
+          .next()
 
       found.x + found.y + found.z
 
