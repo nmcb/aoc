@@ -27,7 +27,7 @@ final case class Paths[A, N](start: A, target: Option[A], distances: Map[A, N], 
 
 object Paths:
 
-  /** breadth first search with unit distances, stops when a node satisfying `isTarget` is reached */
+  /** breadth first search with `Int` unit distances, stops when a node satisfying `isTarget` is reached */
   def bfs[A](start: A, neighbours: A => IterableOnce[A], isTarget: A => Boolean = (_: A) => false): Paths[A, Int] =
     val distances = mutable.Map(start -> 0)
     val parents   = mutable.Map.empty[A, (A, Int)]
