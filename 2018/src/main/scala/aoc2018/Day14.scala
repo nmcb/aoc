@@ -1,57 +1,64 @@
 package aoc2018
 
 import nmcb.*
-import nmcb.predef.*
 
 object Day14 extends AoC:
 
   val puzzle = 635041
 
-  case class Recipes(elf1: Int, elf2: Int, scores: Vector[Int]):
+  /**
+   * Creates recipes until `done` holds for the scores created so far, tested after every added score.
+   *
+   * The scores are kept in a growing array instead of an immutable vector, as we need millions of them.
+   *
+   * @return the scores and the number of scores created
+   */
+  private inline def bake(inline done: (Array[Byte], Int) => Boolean): (scores: Array[Byte], size: Int) =
+    var scores   = new Array[Byte](1024)
+    var size     = 2
+    var elf1     = 0
+    var elf2     = 1
+    var finished = false
+    scores(0) = 3
+    scores(1) = 7
 
-    def next: Recipes =
+    while !finished do
+      if size + 2 > scores.length then scores = java.util.Arrays.copyOf(scores, scores.length * 2)
       val score1 = scores(elf1)
       val score2 = scores(elf2)
       val sum    = score1 + score2
-      val next   = if sum >= 10 then scores :+ (sum / 10) :+ (sum % 10) else scores :+ sum
-      val index1 = (elf1 + score1 + 1) % next.length
-      val index2 = (elf2 + score2 + 1) % next.length
-      Recipes(index1, index2, next)
+      if sum >= 10 then
+        scores(size) = 1
+        size += 1
+        finished = done(scores, size)
+      if !finished then
+        scores(size) = (sum % 10).toByte
+        size += 1
+        finished = done(scores, size)
+      elf1 = (elf1 + score1 + 1) % size
+      elf2 = (elf2 + score2 + 1) % size
 
-  object Recipes:
-    def init: Recipes = Recipes(elf1 = 0, elf2 = 1, scores = Vector(3, 7))
+    (scores = scores, size = size)
 
   def solve1(input: Int): Int =
-    Iterator
-      .iterate(Recipes.init)(_.next)
-      .findFirst(_.scores.size >= input + 10)
-      .scores
-      .slice(input, input + 10)
-      .mkString
-      .toInt
+    val (scores, _) = bake((_, size) => size >= input + 10)
+    scores.slice(input, input + 10).mkString.toInt
 
   def solve2(input: Int): Int =
 
-    val digits = input.toString.map(_.asDigit)
+    val digits = input.toString.map(_.asDigit.toByte).toArray
 
-    type Search = (Recipes, Int)
+    /** whether the last scores equal the digits */
+    def found(scores: Array[Byte], size: Int): Boolean =
+      val offset = size - digits.length
+      offset >= 0 && {
+        var i = digits.length - 1
+        while i >= 0 && scores(offset + i) == digits(i) do i -= 1
+        i < 0
+      }
 
-    object Search:
-      val NotFound = -1
-      def init: Search = (Recipes.init, NotFound)
-
-    extension (search: Search)
-      def recipes: Recipes           = search._1
-      def scores: Vector[Int]        = search._1.scores
-      def nrOfScoresLeftOfInput: Int = search._2
-
-      def next: Search =
-        (recipes.next, scores.indexOfSlice(digits, scores.length - digits.length - 1))
-
-    Iterator
-      .iterate(Search.init)(_.next)
-      .findFirst(_.nrOfScoresLeftOfInput != Search.NotFound)
-      .nrOfScoresLeftOfInput
+    val (_, size) = bake(found)
+    size - digits.length
 
   override lazy val answer1: Int = solve1(puzzle)
   override lazy val answer2: Int = solve2(puzzle)
