@@ -122,7 +122,7 @@ object Day10 extends AoC:
       grid
         .elements
         .filterNot((p, t) => t == '#')
-        .map((p, _) => p -> p.adjoint4.filterNot(n => grid.peek(n) == '#'))
+        .map((p, _) => p -> p.adjoint4.filterNot(n => grid.get(n) == '#'))
         .toMap
 
     def countInstructions1: Int =

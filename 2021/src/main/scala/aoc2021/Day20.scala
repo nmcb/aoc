@@ -20,7 +20,7 @@ object Day20 extends AoC:
       val framed = Grid.fromMatrix(frame +: grid.matrix.map(canvas +: _ :+ canvas) :+ frame)
       val enhanced = framed.mapElement: (pos, _) =>
         val area   = offsets.map(_ + pos)
-        val binary = area.map(cell => if framed.within(cell) then framed.peek(cell) else canvas)
+        val binary = area.map(cell => if framed.within(cell) then framed.get(cell) else canvas)
         algorithm(binary.toInt)
 
       val Int9x0 = 0

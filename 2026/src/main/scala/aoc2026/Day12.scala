@@ -348,10 +348,10 @@ object Day12 extends AoC:
           case _                                     => None
 
       def neighbours(node: Node): Iterable[(Node, Long)] =
-        val through = inner(recursive.peek(node.pos))(node.door).map((door, steps) => ((node.pos, door), steps))
+        val through = inner(recursive.get(node.pos))(node.door).map((door, steps) => ((node.pos, door), steps))
         val next: Pos  = node.pos step node.door.dir
         val door: Door = (node.door.dir.opposite, node.door.offset)
-        val across     = Option.when(recursive.peekOption(next).exists(name => inner(name).contains(door)))(((next, door), 1L))
+        val across     = Option.when(recursive.getOption(next).exists(name => inner(name).contains(door)))(((next, door), 1L))
         through ++ across
 
       val nodes: Map[Node, Door] =

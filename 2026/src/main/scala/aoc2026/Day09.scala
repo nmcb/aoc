@@ -210,7 +210,7 @@ object Day09 extends AoC:
   extension (candidates: Candidates)
 
     def tilesAt(p: Pos): Tiles =
-      candidates.peekOrElse(p, Set(obstruction))
+      candidates.getOrElse(p, Set(obstruction))
 
     def possible(p: Pos, tile: Tile): Boolean =
       Dir.values.forall: d =>
@@ -319,7 +319,7 @@ object Day09 extends AoC:
       def loop(grid: Candidates, todo: List[Pos]): Option[Candidates] =
         todo match
           case p :: rest if grid.within(p) =>
-            val current = grid.peek(p)
+            val current = grid.get(p)
             val next    = current.filter(tile => grid.possible(p, tile))
             if next.isEmpty then
               None
@@ -344,7 +344,7 @@ object Day09 extends AoC:
         def loop(current: Pos, dir: Dir, steps: Int): (Pos, Int) =
           val next = current step dir
           seen += next
-          val out = links.peek(next) - dir.opposite
+          val out = links.get(next) - dir.opposite
           if next == from || out.isEmpty then
             (next, steps + 1)
           else
@@ -376,7 +376,7 @@ object Day09 extends AoC:
             Some(narrowed)
           case Open(blocked) if blocked.nonEmpty =>
             blocked
-              .foldLeft(narrowed)((g, b) => g.updated(b.pos, g.peek(b.pos).filterNot(_.connects(b.dir))))
+              .foldLeft(narrowed)((g, b) => g.updated(b.pos, g.get(b.pos).filterNot(_.connects(b.dir))))
               .complete(blocked.toList.flatMap((p, _) => around(p)), total)
           case Open(_) =>
             val (p, tiles) = narrowed.cells.filter(_.element.size > 1).minBy(_.element.size)

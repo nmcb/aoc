@@ -11,10 +11,10 @@ object Day21 extends AoC:
   extension (garden: Grid[Char])
 
     def rock(p: Pos): Boolean =
-      garden.peekOption(p).contains('#')
+      garden.getOption(p).contains('#')
 
     def plot(p: Pos): Boolean =
-      garden.peekOption(p).exists(c => c == '.' || c == 'S')
+      garden.getOption(p).exists(c => c == '.' || c == 'S')
 
   /** part 1 - simple bfs */
 
@@ -42,7 +42,7 @@ object Day21 extends AoC:
     def peekInfinite(p: Pos): Char =
       val wrapX: Int = (p.x % tile.sizeX + tile.sizeX) % tile.sizeX
       val wrapY: Int = (p.y % tile.sizeY + tile.sizeY) % tile.sizeY
-      tile.peek(wrapX, wrapY)
+      tile.get(wrapX, wrapY)
 
 
   /**

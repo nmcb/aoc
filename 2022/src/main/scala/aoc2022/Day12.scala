@@ -16,8 +16,8 @@ object Day12 extends AoC:
     else                  c.toInt - 97
 
   def weight(f: Pos, t: Pos): Option[Int] =
-    val fh = height(grid.peek(f))
-    val th = height(grid.peek(t))
+    val fh = height(grid.get(f))
+    val th = height(grid.get(t))
     th.compare(fh) match
       case 1 => // th > fh
         if th - fh == 1 then Some(2) else None

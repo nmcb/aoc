@@ -22,13 +22,13 @@ object Day03 extends AoC:
     extension (pos: Pos)
       
       def isDigit: Boolean =
-        chars.peek(pos).isDigit
+        chars.get(pos).isDigit
   
       def isSymbol: Boolean =
-        chars.peek(pos).isSymbol
+        chars.get(pos).isSymbol
   
       def isGear: Boolean =
-        chars.peek(pos).isGear
+        chars.get(pos).isGear
 
     def adjacent(pos: Pos): Set[Pos] =
       Pos.offset8
@@ -40,8 +40,8 @@ object Day03 extends AoC:
     object Num:
       
       def apply(loc: Vector[Pos]): Num =
-        val number  = loc.map(p => chars.peek(p)).mkString("").toInt
-        val symbols = loc.flatMap(adjacent).filter(_.isSymbol).map(p => p -> chars.peek(p)).toMap
+        val number  = loc.map(p => chars.get(p)).mkString("").toInt
+        val symbols = loc.flatMap(adjacent).filter(_.isSymbol).map(p => p -> chars.get(p)).toMap
         Num(loc, number, symbols)
 
     lazy val numbers: Vector[Num] =
@@ -54,7 +54,7 @@ object Day03 extends AoC:
             compute((0, pos.y + 1), "", Vector.empty, if cur.nonEmpty then acc :+ Num(loc) else acc)
           else
             if pos.isDigit then
-              compute((pos.x + 1, pos.y), s"$cur${chars.peek(pos)}", loc :+ pos, acc)
+              compute((pos.x + 1, pos.y), s"$cur${chars.get(pos)}", loc :+ pos, acc)
             else
               compute((pos.x + 1, pos.y), "", Vector.empty, if cur.nonEmpty then acc :+ Num(loc) else acc)
       compute()

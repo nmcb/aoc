@@ -50,7 +50,7 @@ object Day13 extends AoC:
   case class Cart(pos: Pos, dir: Dir, atIntersection: Turn = Left):
 
     def move(grid: Grid[Char]): Cart =
-      val c = grid.peekOption(pos step dir)
+      val c = grid.getOption(pos step dir)
       c.runtimeChecked match
         case Some('|') | Some('-')  => copy(pos = pos step dir)
         case Some('/') | Some('\\') => copy(pos = pos step dir, dir = dir follow c.get)
@@ -65,7 +65,7 @@ object Day13 extends AoC:
         y <- (0 until matrix.sizeY).toVector
         x <- (0 until matrix.sizeX).toVector
       yield
-        matrix.peekOption((x, y)) match
+        matrix.getOption((x, y)) match
           case Some(c) if c == '^' => Some(Cart((x, y), N))
           case Some(c) if c == '>' => Some(Cart((x, y), E))
           case Some(c) if c == 'v' => Some(Cart((x, y), S))

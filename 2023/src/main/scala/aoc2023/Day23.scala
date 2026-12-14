@@ -16,7 +16,7 @@ object Day23 extends AoC:
   extension (grid: Grid[Char])
 
     def isEdge(loc: Pos): Boolean =
-      loc.adjoint4.count(adj => grid.within(adj) && grid.peek(adj) != '#') > 2
+      loc.adjoint4.count(adj => grid.within(adj) && grid.get(adj) != '#') > 2
 
     def computeEdges(from: Pos, to: Pos): Vector[(Pos, Int)] =
       val results = mutable.ListBuffer.empty[(Pos, Int)]
@@ -27,7 +27,7 @@ object Day23 extends AoC:
           for
             d <- Dir.values
             n  = p step d
-            if grid.within(n) && grid.peek(n) != '#' && grid.peek(n) != prohibited(d)
+            if grid.within(n) && grid.get(n) != '#' && grid.get(n) != prohibited(d)
           do
             loop(n, visited + p, length + 1)
       loop(from, Set.empty, 0)
