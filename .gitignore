@@ -14,3 +14,4 @@ metals.sbt
 .metals/
 .scala-build/
 .DS_Store
+.junie/

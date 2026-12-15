@@ -348,7 +348,7 @@ object Day12 extends AoC:
           case _                                     => None
 
       def neighbours(node: Node): Iterable[(Node, Long)] =
-        val through = inner(recursive.get(node.pos))(node.door).map((door, steps) => ((node.pos, door), steps))
+        val through    = inner(recursive.get(node.pos))(node.door).map((door, steps) => ((node.pos, door), steps))
         val next: Pos  = node.pos step node.door.dir
         val door: Door = (node.door.dir.opposite, node.door.offset)
         val across     = Option.when(recursive.getOption(next).exists(name => inner(name).contains(door)))(((next, door), 1L))
@@ -384,10 +384,9 @@ object Day12 extends AoC:
       .toMap
 
   def solve1(rooms: Map[Char, Room], start: Char, expansions: Int): Long =
-    val size = rooms(start).size
-    val (distances, _) =
-      (0 to expansions).foldLeft((rooms.view.mapValues(_.deployed).toMap, 1L)):
-        case ((inner, width), _) => (rooms.view.mapValues(_.expand(inner, width)).toMap, width * size)
+    val size           = rooms(start).size
+    val (distances, _) = (0 to expansions).foldLeft((rooms.view.mapValues(_.deployed).toMap, 1L)):
+      case ((inner, width), _) => (rooms.view.mapValues(_.expand(inner, width)).toMap, width * size)
     val paths =
       for
         (from, reachable) <- distances(start) if from.dir == W
