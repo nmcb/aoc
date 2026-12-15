@@ -5,49 +5,42 @@ import scala.annotation.tailrec
 
 object Day23 extends AoC:
 
-  /** a singe linked, updatable list of cups */
-  case class Cup(value: Int, var next: Cup = null) derives CanEqual
-  
-  def play(digits: Vector[Int], max: Int): Cup =
+  /** successor array: next(label) is the label of the cup clockwise from `label` */
+  def play(digits: Vector[Int], size: Int, moves: Int): Array[Int] =
+    val labels = (digits ++ (digits.size + 1 to size)).toArray
+    val next   = Array.ofDim[Int](size + 1)
+    for i <- labels.indices do next(labels(i)) = labels((i + 1) % labels.length)
 
-    import Iterator.*
-    val cups = digits
-        .scanRight(0 -> Cup(0)):
-          case (current, (value, next)) => current -> Cup(current, next)
-        .toMap
-    cups(digits.last).next = cups(digits.head)
+    var current = labels(0)
+    var step    = 0
+    while step < moves do
+      val a = next(current)
+      val b = next(a)
+      val c = next(b)
+      next(current) = next(c)
 
-    @tailrec
-    def loop(cup: Cup, step: Int): Cup =
-      if step == max then
-        cups(1)
-      else
-        val a = cup.next
-        val b = a.next
-        val c = b.next
-        val picked = Set(cup.value, a.value, b.value, c.value)
-        def next(n: Int) = if n == 1 then digits.size else n - 1
-        val target = iterate(cup.value)(next).dropWhile(picked.contains).next()
+      var target = if current == 1 then size else current - 1
+      while target == a || target == b || target == c do
+        target = if target == 1 then size else target - 1
 
-        cup.next = c.next
-        c.next   = cups(target).next
-        cups(target).next = a
-        loop(cup.next, step + 1)
-    loop(cups(digits.head), 0)
+      next(c)      = next(target)
+      next(target) = a
+      current      = next(current)
+      step += 1
+    next
 
   def solve1(digits: Vector[Int]): Long =
-    val start = play(digits, 100)
+    val next = play(digits, digits.size, 100)
 
     @tailrec
-    def loop(cup: Cup, seq: Vector[Int]): Long =
-      if cup == start then seq.mkString.toLong else loop(cup.next, seq :+ cup.value)
+    def loop(cup: Int, seq: String): Long =
+      if cup == 1 then seq.toLong else loop(next(cup), seq + cup)
 
-    loop(start.next, Vector.empty)
+    loop(next(1), "")
 
   def solve2(digits: Vector[Int]): Long =
-    val seq = digits ++ (10 to 1000000)
-    val cup = play(seq, 10000000)
-    val (a, b) = (cup.next.value, cup.next.next.value)
+    val next = play(digits, 1000000, 10000000)
+    val (a, b) = (next(1), next(next(1)))
     a.toLong * b.toLong
 
   val digits: Vector[Int] = "193467258".trim.map(_.asDigit).toVector
