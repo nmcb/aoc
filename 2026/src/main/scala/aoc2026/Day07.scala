@@ -98,7 +98,7 @@ object Day07 extends AoC:
     case s"$a is $x,$y from $b"     => Ref(a, b, (x.toInt, y.toInt))
     case s"$a is between $b and $c" => Mid(a, b, c)
 
-  override lazy val answer1: String = solve1(instructions, "SHOVEL")
+  override lazy val answer1: String = solve3(instructions, "SHOVEL")
 
   /**
    * Part 2:
@@ -123,7 +123,7 @@ object Day07 extends AoC:
     val solver = ctx.mkSolver()
 
     val expressions = Memo.empty[Name, (RealExpr, RealExpr)]
-    def posExpr(name: String): (RealExpr, RealExpr) =
+    def posExpr(name: Name): (RealExpr, RealExpr) =
       expressions.memoize(name)
         (ctx.mkRealConst(s"${name}_x"), ctx.mkRealConst(s"${name}_y"))
 
@@ -154,9 +154,7 @@ object Day07 extends AoC:
     ctx.close()
     result
 
-  override lazy val answer2: String = solve2(instructions, name = "X")
-
-//  assert(answer1 == solve2(instructions, "SHOVEL")) // Works
+  override lazy val answer2: String = solve3(instructions, name = "X")
 
   /**
    * Additionally I did some research on how to solve this without Z3:
@@ -167,7 +165,7 @@ object Day07 extends AoC:
    */
 
   // Exact rational numbers to match Z3's RealExpr precision
-  case class Rational(num: BigInt, den: BigInt = 1) derives CanEqual:
+  case class Rational(num: BigInt, den: BigInt = 1):
     require(den != 0, "Denominator cannot be zero")
     private val g = num.gcd(den) * (if den < 0 then -1 else 1)
     val n: BigInt = num / g
@@ -185,21 +183,29 @@ object Day07 extends AoC:
 
     override def toString: String = if d == 1 then n.toString else s"$n/$d"
 
+    override def equals(that: Any): Boolean = that match
+      case r: Rational => n == r.n && d == r.d
+      case _           => false
+
+    override def hashCode: Int = (n, d).##
+
   object Rational:
     val Zero: Rational = Rational(0)
     val One: Rational = Rational(1)
     val Two: Rational = Rational(2)
 
+    given CanEqual[Rational, Rational] = derived
+
     given Conversion[Int, Rational] = Rational(_)
 
-  def solve3(instructions: Vector[Instruction], targetName: Name): String =
+  def solve3(instructions: Vector[Instruction], name: Name): String =
 
     // 1. Collect all unique variable names and assign column indices
     val names = (instructions.flatMap {
       case Val(a, _)    => Seq(a)
       case Ref(a, b, _) => Seq(a, b)
       case Mid(a, b, c) => Seq(a, b, c)
-    } :+ targetName).distinct
+    } :+ name).distinct
 
     val idx     = names.zipWithIndex.toMap
     val numVars = names.size
@@ -264,7 +270,7 @@ object Day07 extends AoC:
         sys.error("<unsatisfiable>")
 
     // 5. Extract solution for targetName (free variables default to 0, just like Z3)
-    val targetCol = idx(targetName)
+    val targetCol = idx(name)
     val solvedRow = (0 until pivotRow).find(r => matrix(r)(targetCol) == Rational.One)
 
     val (answerX, answerY) = solvedRow match
@@ -276,10 +282,9 @@ object Day07 extends AoC:
 //  assert(answer2 == solve3(instructions, "X")) // Works.
 
   /**
-   * But running Gauss-Jordan elimination against Part 1 fails though...
-   *
-   * I'm not sure why?
+   * Part 1 previously failed because the case-class equality of `Rational` compared the
+   * raw `num` and `den`, so a pivot stored as `Rational(32, 32)` never matched `Rational.One`.
+   * `equals` and `hashCode` now compare the normalised values, so this check passes.
    */
 
-//   val failure: String = solve3(instructions, "SHOVEL")
-//   assert(answer1 == failure, s"expected=$answer1 actual=$failure") // Fails.
+//  assert(answer1 == solve3(instructions, "SHOVEL"))
