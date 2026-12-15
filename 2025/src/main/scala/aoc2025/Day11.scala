@@ -2,7 +2,6 @@ package aoc2025
 
 import nmcb.*
 import nmcb.predef.*
-import scala.collection.mutable
 
 
 object Day11 extends AoC:
