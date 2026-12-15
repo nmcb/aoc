@@ -278,13 +278,3 @@ object Day07 extends AoC:
       case None    => (Rational.Zero, Rational.Zero)
 
     s"$answerX,$answerY"
-
-//  assert(answer2 == solve3(instructions, "X")) // Works.
-
-  /**
-   * Part 1 previously failed because the case-class equality of `Rational` compared the
-   * raw `num` and `den`, so a pivot stored as `Rational(32, 32)` never matched `Rational.One`.
-   * `equals` and `hashCode` now compare the normalised values, so this check passes.
-   */
-
-//  assert(answer1 == solve3(instructions, "SHOVEL"))
