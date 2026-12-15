@@ -29,8 +29,13 @@ class Test2026 extends AnyFunSuite:
     assertResult("33,51")(Day06.answer2)
 
   test("Day 07: Lava Flows"):
-    assertResult("17803,19883")(Day07.answer1)
-    assertResult("15163,11709")(Day07.answer2)
+    import Day07.*
+    assertResult("17803,19883")(solve1(instructions, "SHOVEL")) // Naive solver
+    assertResult("17803,19883")(solve2(instructions, "SHOVEL")) // Z3 solver
+    assertResult("17803,19883")(solve3(instructions, "SHOVEL")) // Gauss-Jordan solver
+
+    assertResult("15163,11709")(solve2(instructions, "X")) // Z3 solver
+    assertResult("15163,11709")(solve3(instructions, "X")) // Gauss-Jordan solver
 
   test("Day 08: Word Pass"):
     assertResult("tbqvkptbqjfqvftb")(Day08.answer1)
