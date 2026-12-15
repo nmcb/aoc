@@ -61,43 +61,35 @@ object Day21 extends AoC:
         val to = (pos - 1 + steps) % 10 + 1
         copy(to, score + to)
 
-    case class Game(player1: Player, player2: Player, turn: Long = 0):
-
-      def isPlayer1Turn: Boolean =
-        turn % 2 == 0
+    /** The current player is the one to throw, the other player just moved. */
+    case class Game(current: Player, other: Player):
 
       def next(rolled: Long): Game =
-        if isPlayer1Turn then
-          copy(player1.move(rolled), player2, turn + 1)
-        else
-          copy(player1, player2.move(rolled), turn + 1)
+        Game(other, current.move(rolled))
 
-      def hasScored(n: Int): Boolean =
-        player1.score >= n || player2.score >= n
+    private val memo = Memo.empty[Game, (Long, Long)]
 
-    @tailrec
-    def countDiracWins(games: Vector[(Game, Long)], scores: (Long, Long) = (0L, 0L)): (Long, Long) =
-      if games.isEmpty then
-        scores
+    /** Returns the number of universes won by the current and the other player of given game. */
+    def countDiracWins(rollDiracDice: Vector[(Long, Long)], game: Game): (Long, Long) =
+      if game.other.score >= 21 then
+        (0L, 1L)
       else
-        val (game, frequency) = games.head
-        if game.hasScored(21) then
-          if game.isPlayer1Turn then
-            countDiracWins(games.tail, (scores.left, scores.right + frequency))
-          else
-            countDiracWins(games.tail, (scores.left + frequency, scores.right))
-        else
-          val copies = rollDiracDice.map((roll, freq) => game.next(roll) -> (frequency * freq))
-          countDiracWins(copies :++ games.tail, scores)
+        memo.memoize(game):
+          rollDiracDice.foldLeft((0L, 0L)):
+            case ((current, other), (roll, frequency)) =>
+              val (otherWins, currentWins) = countDiracWins(rollDiracDice, game.next(roll))
+              (current + frequency * currentWins, other + frequency * otherWins)
 
-  val player11 = Part1.Player(name = "#1", start = 7)
-  val player12 = Part1.Player(name = "#2", start = 9)
-  val game1 = Part1.Game(player11, player12, player11.start, player12.start, Part1.Dice(1, 100), 1000)
-
-  val player21 = Part2.Player(pos = 7)
-  val player22 = Part2.Player(pos = 9)
-  val game2 = Part2.Game(player21, player22)
-  lazy val (score21, score22) = Part2.countDiracWins(Vector(game2 -> 1L))
+  lazy val player11 = Part1.Player(name = "#1", start = 7)
+  lazy val player12 = Part1.Player(name = "#2", start = 9)
+  lazy val game1 = Part1.Game(player11, player12, player11.start, player12.start, Part1.Dice(1, 100), 1000)
 
   override lazy val answer1: Long = game1.solve
+
+  lazy val player21 = Part2.Player(pos = 7)
+  lazy val player22 = Part2.Player(pos = 9)
+  lazy val game2    = Part2.Game(player21, player22)
+  lazy val rolls    = Part2.rollDiracDice
+  lazy val (score21, score22) = Part2.countDiracWins(rolls, game2)
+
   override lazy val answer2: Long = score21 max score22
