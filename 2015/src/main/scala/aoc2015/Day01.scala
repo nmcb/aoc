@@ -46,7 +46,6 @@ object Day01 extends AoC:
       else if char == ')' then counter - 1
       else                     sys.error(s"unknown command: $char")
 
-
   val commands: Vector[Char] = input.toVector
 
   override lazy val answer1: Int = commands.foldLeft(0)(countOpenOrClose)
