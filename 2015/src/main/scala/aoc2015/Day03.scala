@@ -33,17 +33,14 @@ object Day03 extends AoC:
    * How many houses receive at least one present?
    */
 
+  type Command    = Char
   type Deliveries = Map[Pos, Int]
 
   extension (d: Deliveries) def add(pos: Pos): Deliveries =
     d.updatedWith(pos)(_.orElse(Some(0)).map(_ + 1))
 
   object Deliveries:
-
-    def init: Deliveries =
-      Map().add(Pos.origin)
-
-  type Command = Char
+    val init: Deliveries = Map().add(Pos.origin)
 
   case class Area(start: Pos = Pos.origin, deliveries: Deliveries = Deliveries.init):
 
@@ -52,16 +49,14 @@ object Day03 extends AoC:
 
     infix def next(command: Command): Area =
       command match
-        case '>' => moveToAndDeliver((x = start.x + 1, y = start.y))
-        case '<' => moveToAndDeliver((x = start.x - 1, y = start.y))
-        case '^' => moveToAndDeliver((x = start.x, y = start.y + 1))
-        case 'v' => moveToAndDeliver((x = start.x, y = start.y - 1))
+        case '>' => moveToAndDeliver(start.e)
+        case '<' => moveToAndDeliver(start.w)
+        case '^' => moveToAndDeliver(start.n)
+        case 'v' => moveToAndDeliver(start.s)
 
 
   object Area:
-
-    def init: Area =
-      Area(start = Pos.origin, deliveries = Deliveries.init)
+    val init: Area = Area(start = Pos.origin, deliveries = Deliveries.init)
 
   def solve1(commands: Vector[Command]): Int =
     commands.foldLeft(Area.init)(_ next _).deliveries.values.size
