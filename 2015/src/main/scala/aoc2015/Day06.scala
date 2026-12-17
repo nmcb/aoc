@@ -110,9 +110,9 @@ object Day06 extends AoC:
    */
 
   class IntLights(val tasks: Vector[Task]) extends Lights[Int](tasks):
-    val zero: Int = 0
+    val zero: Int          = 0
     val toggle: Int => Int = v => v + 2
-    val on: Int => Int = v => v + 1
-    val off: Int => Int = v => if v <= 0 then 0 else v - 1
+    val on: Int => Int     = v => v + 1
+    val off: Int => Int    = v => if v <= 0 then 0 else v - 1
 
   override lazy val answer2: Int = IntLights(tasks).runAllLights.sum
