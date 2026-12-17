@@ -53,8 +53,7 @@ object Day03 extends AoC:
         case '<' => moveToAndDeliver(start.w)
         case '^' => moveToAndDeliver(start.n)
         case 'v' => moveToAndDeliver(start.s)
-
-
+  
   object Area:
     val init: Area = Area(start = Pos.origin, deliveries = Deliveries.init)
 
