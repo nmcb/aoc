@@ -56,8 +56,8 @@ class Test2015 extends AnyFunSuite:
     assertResult(Str(""))(parse("\"\""))
     assertResult(Str("a"))(parse("\"a\""))
     assertResult(Str("ab"))(parse("\"ab\""))
-    assertResult(Arr(List(Num(1), Obj(Map("a" -> Num(1), "b" -> Num(2))))))(parse("""[1,{"a":1,"b":2}]"""))
-    assertResult(Obj(Map("a" -> Num(1), "b" -> Arr(List(Num(1), Num(2))))))(parse("""{"a":1,"b":[1,2]}"""))
+    assertResult(Arr(Vector(Num(1), Obj(Map("a" -> Num(1), "b" -> Num(2))))))(parse("""[1,{"a":1,"b":2}]"""))
+    assertResult(Obj(Map("a" -> Num(1), "b" -> Arr(Vector(Num(1), Num(2))))))(parse("""{"a":1,"b":[1,2]}"""))
 
   test("Day 12: JSAbacusFramework.io"):
     assertResult(111754)(Day12.answer1)
