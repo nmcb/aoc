@@ -90,13 +90,15 @@ object Day13 extends AoC:
           val happiness = neighbour -> gain
           ps.updatedWith(name)(_.map(_ + happiness).orElse(Some(Map(happiness))))
 
-  override lazy val answer1: Int =
+  def solve(preferences: Preferences): Int =
     preferences
       .keys
       .toVector
       .permutations
       .map(setting => Table(setting, preferences).totalHappiness)
       .max
+
+  override lazy val answer1: Int = solve(preferences)
 
   /**
    * Part 2:
@@ -114,13 +116,12 @@ object Day13 extends AoC:
    * that actually includes yourself?
    */
 
-  val name: String = "nmcb"
+  val name: String =
+    "nmcb"
 
-  override lazy val answer2: Int =
-    val updated = preferences
-        .map((n, p) => n -> (p + (name -> 0)))
-        .updated(name, preferences.keys.map(n => n -> 0).toMap)
+  val updated: Preferences =
+    preferences
+      .map((n, p) => n -> p.updated(name, 0))
+      .updated(name, preferences.keys.map(n => n -> 0).toMap)
 
-    (name +: preferences.keys.toVector)
-      .permutations
-      .map(setting => Table(setting, updated).totalHappiness).max
+  override lazy val answer2: Int = solve(updated)
