@@ -16,7 +16,7 @@ object Day13 extends AoC:
    * happiness would increase or decrease if they were to find themselves
    * sitting next to each other person. You have a circular table that will be
    * just big enough to fit everyone comfortably, and so each person will have
-   * exactly two neighbors.
+   * exactly two neighbours.
    *
    * For example, suppose you have only four attendees planned, and you
    * calculate their potential happiness as follows:
