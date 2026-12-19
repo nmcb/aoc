@@ -62,6 +62,7 @@ object Day16 extends AoC:
         that.get(name).contains(count)
 
   object Sue:
+
     def fromString(line: String): Sue =
       line match
         case s"Sue $nr: $n1: $c1, $n2: $c2, $n3: $c3" =>
@@ -107,8 +108,8 @@ object Day16 extends AoC:
     def matchesPart2(that: Map[String, Int]): Boolean =
       sue.properties.forall: (name, count) =>
         name match
-          case "cats" | "trees" => that.get(name).exists(_ < count)
+          case "cats" | "trees"           => that.get(name).exists(_ < count)
           case "pomeranians" | "goldfish" => that.get(name).exists(_ > count)
-          case _ => that.get(name).contains(count)
+          case _                          => that.get(name).contains(count)
 
   override lazy val answer2: Int = sues.findFirst(_.matchesPart2(compounds)).nr
