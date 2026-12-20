@@ -92,12 +92,12 @@ object Day12 extends AoC:
           val pos  = todo.head
           val rest = todo.tail
           if !region.contains(pos) && trees.contains(pos, tree) then
-            loop(rest ++ pos.adjWithinGrid(trees, (p, _) => !region.contains(p)), region.add(pos))
+            loop(rest ++ pos.adjointWithinGrid(trees, (p, _) => !region.contains(p)), region.add(pos))
           else
             loop(rest, region)
 
       val region = Region(tree, Set(pos), fences = Fences.around(pos))
-      loop(pos.adjWithinGrid(trees, _ => true), region)
+      loop(pos.adjointWithinGrid(trees, _ => true), region)
 
     def regions: Vector[Region] =
       

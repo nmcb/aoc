@@ -14,12 +14,12 @@ object Day18 extends AoC:
 
   override lazy val answer1: Int =
     val fallen = bytes.take(1024).foldLeft(memory)(_.updated(_, '#'))
-    Paths.bfs(fallen.minPos, _.adjWithinGrid(fallen, _.element == '.'), _ == fallen.maxPos).distance.get
+    Paths.bfs[Pos](fallen.minPos, _.adjointWithinGrid(fallen, _.element == '.'), _ == fallen.maxPos).distance.get
 
   @tailrec
   def loop(todo: Vector[Pos], grid: Grid[Char]): Pos =
     val test     = grid.updated(todo.head, '.')
-    val distance = Paths.bfs(test.minPos, _.adjWithinGrid(test, _.element == '.'), _ == test.maxPos).distance
+    val distance = Paths.bfs[Pos](test.minPos, _.adjointWithinGrid(test, _.element == '.'), _ == test.maxPos).distance
     if distance.isEmpty then loop(todo.tail, test) else todo.head
 
   override lazy val answer2: Pos = loop(bytes.reverse, bytes.foldLeft(memory)(_.updated(_, '#')))

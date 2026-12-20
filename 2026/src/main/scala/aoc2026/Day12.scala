@@ -319,7 +319,7 @@ object Day12 extends AoC:
 
     /** breadth first search through the mundane diagram */
     private def steps(from: Pos): Map[Pos, Long] =
-      Paths.bfs(from, _.adjWithinGrid(mundane, (_, c) => c == '.')).distances.map((pos, distance) => pos -> distance.toLong)
+      Paths.bfs[Pos](from, _.adjointWithinGrid(mundane, (_, c) => c == '.')).distances.map((pos, distance) => pos -> distance.toLong)
 
     lazy val deployed: Distances =
       val open: Set[Pos] = mundane.findAll('.')
