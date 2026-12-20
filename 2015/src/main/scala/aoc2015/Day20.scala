@@ -43,7 +43,7 @@ object Day20 extends AoC:
    * presents.
    *
    * What is the lowest house number of the house to get at least as many
-   * presents as the number in your puzzle input?
+   * presents as the number in your puzzle input? I.e. 36.000.000?
    */
 
   def solve1(atLeastPresents: Int): Int =
@@ -67,7 +67,8 @@ object Day20 extends AoC:
    * their number at each house.
    *
    * With these changes, what is the new lowest house number of the house to
-   * get at least as many presents as the number in your puzzle input?
+   * get at least as many presents as the number in your puzzle input? I.e.
+   * 36.000.000?
    */
 
   def solve2(atLeastPresents: Int): Int =
