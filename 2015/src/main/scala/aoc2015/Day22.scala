@@ -18,10 +18,10 @@ object Day22 extends AoC:
    * get any equipment; instead, you must choose one of your spells to cast.
    * The first character at or below 0 hit points loses.
    *
-   * Since you're a wizard, you don't get to wear armor, and you can't attack
-   * normally. However, since you do magic damage, your opponent's armor is
-   * ignored, and so the boss effectively has zero armor as well. As before,
-   * if armor (from a spell, in this case) would reduce damage below 1, it
+   * Since you're a wizard, you don't get to wear armour, and you can't attack
+   * normally. However, since you do magic damage, your opponent's armour is
+   * ignored, and so the boss effectively has zero armour as well. As before,
+   * if armour (from a spell, in this case) would reduce damage below 1, it
    * becomes 1 instead - that is, the boss' attacks always deal at least 1
    * damage.
    *
@@ -35,7 +35,7 @@ object Day22 extends AoC:
    * - Drain costs 73 mana. It instantly does 2 damage and heals you for 2 hit
    *   points.
    * - Shield costs 113 mana. It starts an effect that lasts for 6 turns. While
-   *   it is active, your armor is increased by 7.
+   *   it is active, your armour is increased by 7.
    * - Poison costs 173 mana. It starts an effect that lasts for 6 turns. At
    *   the start of each turn while it is active, it deals the boss 3 damage.
    * - Recharge costs 229 mana. It starts an effect that lasts for 5 turns. At
@@ -53,61 +53,61 @@ object Day22 extends AoC:
    * boss has 13 hit points and 8 damage:
    *
    * -- Player turn --
-   * - Player has 10 hit points, 0 armor, 250 mana
+   * - Player has 10 hit points, 0 armour, 250 mana
    * - Boss has 13 hit points
    *   Player casts Poison.
    *
    * -- Boss turn --
-   * - Player has 10 hit points, 0 armor, 77 mana
+   * - Player has 10 hit points, 0 armour, 77 mana
    * - Boss has 13 hit points
    *   Poison deals 3 damage; its timer is now 5.
    *   Boss attacks for 8 damage.
    *
    * -- Player turn --
-   * - Player has 2 hit points, 0 armor, 77 mana
+   * - Player has 2 hit points, 0 armour, 77 mana
    * - Boss has 10 hit points
    *   Poison deals 3 damage; its timer is now 4.
    *   Player casts Magic Missile, dealing 4 damage.
    *
    * -- Boss turn --
-   * - Player has 2 hit points, 0 armor, 24 mana
+   * - Player has 2 hit points, 0 armour, 24 mana
    * - Boss has 3 hit points
    *   Poison deals 3 damage. This kills the boss, and the player wins.
    *   Now, suppose the same initial conditions, except that the boss has 14 hit points instead:
    *
    * -- Player turn --
-   * - Player has 10 hit points, 0 armor, 250 mana
+   * - Player has 10 hit points, 0 armour, 250 mana
    * - Boss has 14 hit points
    *   Player casts Recharge.
    *
    * -- Boss turn --
-   * - Player has 10 hit points, 0 armor, 21 mana
+   * - Player has 10 hit points, 0 armour, 21 mana
    * - Boss has 14 hit points
    *   Recharge provides 101 mana; its timer is now 4.
    *   Boss attacks for 8 damage!
    *
    * -- Player turn --
-   * - Player has 2 hit points, 0 armor, 122 mana
+   * - Player has 2 hit points, 0 armour, 122 mana
    * - Boss has 14 hit points
    *   Recharge provides 101 mana; its timer is now 3.
-   *   Player casts Shield, increasing armor by 7.
+   *   Player casts Shield, increasing armour by 7.
    *
    * -- Boss turn --
-   * - Player has 2 hit points, 7 armor, 110 mana
+   * - Player has 2 hit points, 7 armour, 110 mana
    * - Boss has 14 hit points
    *   Shield's timer is now 5.
    *   Recharge provides 101 mana; its timer is now 2.
    *   Boss attacks for 8 - 7 = 1 damage!
    *
    * -- Player turn --
-   * - Player has 1 hit point, 7 armor, 211 mana
+   * - Player has 1 hit point, 7 armour, 211 mana
    * - Boss has 14 hit points
    *   Shield's timer is now 4.
    *   Recharge provides 101 mana; its timer is now 1.
    *   Player casts Drain, dealing 2 damage, and healing 2 hit points.
    *
    * -- Boss turn --
-   * - Player has 3 hit points, 7 armor, 239 mana
+   * - Player has 3 hit points, 7 armour, 239 mana
    * - Boss has 12 hit points
    *   Shield's timer is now 3.
    *   Recharge provides 101 mana; its timer is now 0.
@@ -115,28 +115,28 @@ object Day22 extends AoC:
    *   Boss attacks for 8 - 7 = 1 damage!
    *
    * -- Player turn --
-   * - Player has 2 hit points, 7 armor, 340 mana
+   * - Player has 2 hit points, 7 armour, 340 mana
    * - Boss has 12 hit points
    *   Shield's timer is now 2.
    *   Player casts Poison.
    *
    * -- Boss turn --
-   * - Player has 2 hit points, 7 armor, 167 mana
+   * - Player has 2 hit points, 7 armour, 167 mana
    * - Boss has 12 hit points
    *   Shield's timer is now 1.
    *   Poison deals 3 damage; its timer is now 5.
    *   Boss attacks for 8 - 7 = 1 damage!
    *
    * -- Player turn --
-   * - Player has 1 hit point, 7 armor, 167 mana
+   * - Player has 1 hit point, 7 armour, 167 mana
    * - Boss has 9 hit points
    *   Shield's timer is now 0.
-   *   Shield wears off, decreasing armor by 7.
+   *   Shield wears off, decreasing armour by 7.
    *   Poison deals 3 damage; its timer is now 4.
    *   Player casts Magic Missile, dealing 4 damage.
    *
    * -- Boss turn --
-   * - Player has 1 hit point, 0 armor, 114 mana
+   * - Player has 1 hit point, 0 armour, 114 mana
    * - Boss has 2 hit points
    *   Poison deals 3 damage. This kills the boss, and the player wins.
    *
@@ -161,7 +161,7 @@ object Day22 extends AoC:
      player: Int,
      mana:   Int,
      spent:  Int,
-     armor:  Int,
+     armour: Int,
      boss:   Int,
      damage: Int,
      spells: Map[Spell, Int] = Map.empty
@@ -172,7 +172,7 @@ object Day22 extends AoC:
       def duration: Int = active._2
 
     def nextGame: Game =
-      spells.foldLeft(copy(armor = 0))(_ runsSpells _)
+      spells.foldLeft(copy(armour = 0))(_ runsSpells _)
 
     infix def runsSpells(active: (Spell, Int)): Game =
       val next = effect(active.spell)
@@ -185,7 +185,7 @@ object Day22 extends AoC:
       spell match
         case MagicMissile => copy(boss = boss - 4)
         case Drain        => copy(player = player + 2, boss = boss - 2)
-        case Shield       => copy(armor = 7)
+        case Shield       => copy(armour = 7)
         case Poison       => copy(boss = boss - 3)
         case Recharge     => copy(mana = mana + 101)
 
@@ -197,7 +197,7 @@ object Day22 extends AoC:
       )
 
     def bossTurn: Game =
-      copy(player = player - (damage - armor).max(1))
+      copy(player = player - (damage - armour).max(1))
 
     def hardMode: Game =
       copy(player = player - 1)
@@ -238,7 +238,7 @@ object Day22 extends AoC:
       player = 50,
       mana   = 500,
       spent  = 0,
-      armor  = 0,
+      armour = 0,
       boss   = 71,
       damage = 10
     )
