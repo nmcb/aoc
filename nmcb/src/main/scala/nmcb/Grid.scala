@@ -139,8 +139,8 @@ object Grid:
     def to: Pos   = g._2
     def cleared: Grid[A] = g._3
 
-    def shortestPath: Vector[Pos] =
+    def shortestPath(adjoint: Pos => Set[Pos] = _.adjoint4): Vector[Pos] =
       import Pos.given
       given CanEqual[A, A] = CanEqual.derived
       val node = cleared.get(from)
-      Paths.bfs(from, _.adjWithinGrid(cleared, (_, c) => c == node), _ == to).path
+      Paths.bfs[Pos](from, _.adjointWithinGrid(cleared, _.element == node, adjoint), _ == to).path

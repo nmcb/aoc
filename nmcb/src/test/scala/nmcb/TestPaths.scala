@@ -38,7 +38,7 @@ class TestPaths extends AnyFunSuite:
 
   test("Paths.dijkstra on grid"):
     val grid   = Grid.fromString(input)
-    val search = dijkstra[Pos, Int](grid.minPos, n => n.adjWithinGrid(grid, _.element == '.').map(_ -> 1), _ == grid.maxPos)
+    val search = dijkstra[Pos, Int](grid.minPos, n => n.adjointWithinGrid(grid, _.element == '.', _.adjoint4).map(_ -> 1), _ == grid.maxPos)
     val output = search.path.foldLeft(grid)(_.updated(_, 'O')).asString
 
     assertResult(expected = shortest)(output)
@@ -46,7 +46,7 @@ class TestPaths extends AnyFunSuite:
   test("Paths.reachable on grid"):
     val grid    = Grid.fromString(input)
     val cluster = grid.findAll('.')
-    val flood   = reachable(grid.minPos, _.adjWithinGrid(grid, _.element == '.'))
+    val flood   = reachable(grid.minPos, _.adjointWithinGrid(grid, _.element == '.', _.adjoint4))
 
     assertResult(expected = cluster)(flood)
 

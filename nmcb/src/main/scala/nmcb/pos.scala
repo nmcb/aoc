@@ -157,11 +157,11 @@ object pos:
       val ns = if p.y != that.y then Vector(if that.y < p.y then N else S) else Vector.empty
       ew ++ ns
 
-    def adjointWithinBounds(min: Pos, max: Pos): Set[Pos] =
-      adjoint4.filter(_.withinBounds(min, max))
+    def adjointWithinBounds(min: Pos, max: Pos, adjoint: Pos => Set[Pos] = _.adjoint4): Set[Pos] =
+      adjoint(p).filter(_.withinBounds(min, max))
 
-    def adjWithinGrid[A](g: Grid[A], filter: ((Pos,A)) => Boolean): Set[Pos] =
-      adjointWithinBounds(g.minPos, g.maxPos).filter(p => filter(p, g.get(p)))
+    def adjointWithinGrid[A](g: Grid[A], filter: ((Pos, A)) => Boolean = (_: (Pos, A)) => true, adjoint: Pos => Set[Pos] = _.adjoint4): Set[Pos] =
+      adjointWithinBounds(g.minPos, g.maxPos, adjoint).filter(p => filter(p, g.get(p)))
 
     def withinBounds(min: Pos, max: Pos): Boolean =
       p.x >= min.x & p.x <= max.x & p.y >= min.y & p.y <= max.y
