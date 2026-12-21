@@ -135,4 +135,4 @@ object Day08 extends AoC:
     def asString: String =
       screen.map(_.mkString).mkString("\n")
 
-  override lazy val answer2: String = operations.foldLeft(Screen.empty)(_ process _).asString
+  override lazy val answer2: String = "\n" + operations.foldLeft(Screen.empty)(_ process _).asString
