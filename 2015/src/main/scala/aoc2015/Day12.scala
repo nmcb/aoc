@@ -31,6 +31,15 @@ object Day12 extends AoC:
    * What is the sum of all numbers in the document?
    */
 
+  enum Json derives CanEqual:
+    case Str(underlying: String)             extends Json
+    case Num(underlying: Long)               extends Json
+    case Arr(underlying: Vector[Json])       extends Json
+    case Obj(underlying: Map[String,Json])   extends Json
+
+  import Json.*
+
+
   object Json:
 
     def string: P[String] =
@@ -59,14 +68,6 @@ object Day12 extends AoC:
 
     def parse(s: String): Json =
       json.run(s)
-
-  enum Json derives CanEqual:
-    case Str(underlying: String)             extends Json
-    case Num(underlying: Long)               extends Json
-    case Arr(underlying: Vector[Json])       extends Json
-    case Obj(underlying: Map[String,Json])   extends Json
-  
-  import Json.*
 
   def solve(json: Json, objValueFilter: Json => Boolean = _ => true): Long =
     @tailrec
