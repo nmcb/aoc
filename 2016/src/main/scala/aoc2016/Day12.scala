@@ -43,7 +43,7 @@ object Day12 extends AoC:
     def valueOf(operand: Operand): Value =
       operand match
         case r: Register => registers.getOrElse(r, 0)
-        case i: Value => i
+        case i: Value    => i
 
     private def update(register: Register, operand: Operand, f: Value => Value = identity): CPU =
       val value = (f compose valueOf)(operand)
