@@ -2,68 +2,40 @@ package aoc2016
 
 import nmcb.*
 import nmcb.predef.*
-import nmcb.pos.{*, given}
+import nmcb.pos.*
 
 object Day24 extends AoC:
 
+  type Node      = Int
   type Grid      = Set[Pos]
-  type Nodes     = Map[Int, Pos]
-  type Distances = Map[Int, Map[Int, Int]]
-  type Routes    = Vector[Vector[Int]]
+  type Nodes     = Map[Node, Pos]
+  type Distances = Map[Node, Map[Node, Int]]
+  type Routes    = Vector[Vector[Node]]
   
-  val grid: Grid =
-    val grid =
-      for
-        y <- lines.indices
-        x <- lines.head.indices if lines(y)(x) != '#'
-      yield
-        (x = x, y = y)
-    grid.toSet
+  val grid: Grid   = Grid.fromLines(lines).filterNot(_.element == '#').map(_.pos)
+  val nodes: Nodes = Grid.fromLines(lines).filter(_.element.isDigit).map(d => d.element.asDigit -> d.pos).toMap
 
-  val nodes: Nodes =
-    val nodes =
-      for
-        y <- lines.indices
-        x <- lines.head.indices if lines(y)(x).isDigit
-      yield
-        lines(y)(x).asDigit -> Pos.of(x, y)
-    nodes.toMap
+  val distanceBetweenMemo: Memo[(Pos, Pos), Int] = Memo.empty
 
-  val distancesMemo: Memo[(Pos, Pos), Int] = Memo.empty
+  def distanceBetween(grid: Grid, from: Pos, to: Pos): Int =
+    distanceBetweenMemo.memoize((from, to)):
+      Paths.bfs[Pos](from, _.adjoint4.intersect(grid), _ == to).distance.getOrElse(0)
 
-  extension (grid: Grid)
-
-    /** breath first search */
-    def distance(start: Pos, end: Pos): Int =
-      distancesMemo.memoize((start, end)):
-        Paths.bfs(start, _.adjoint4.intersect(grid), _ == end).distance.getOrElse(0)
-
-    def distances(nodes: Nodes): Distances =
-      nodes.transform: (_, start) =>
-        nodes.transform: (_, end) =>
-          distance(start, end)
+  def distancesBetween(grid: Grid, nodes: Nodes): Distances =
+    nodes.transform: (_, start) =>
+      nodes.transform: (_, end) =>
+        distanceBetween(grid, start, end)
 
   /** brute force */
-  def shortestPath(distances: Distances, routes: Routes): Int =
-    routes
-      .map: route =>
-        route
-          .sliding(2)
-          .map: step =>
-            distances(step.head)(step.last)
-          .sum
+  def minSteps(grid: Grid, nodes: Nodes, path: Vector[Node] => Vector[Node]): Int =
+    val distances = distancesBetween(grid, nodes)
+    def steps(path: Vector[Node]) = path.slidingPairs.map((from, to) => distances(from)(to)).sum
+    (1 to nodes.keys.max)
+      .toVector
+      .permutations
+      .map(path)
+      .map(steps)
       .min
 
-  def solve1(grid: Grid, nodes: Nodes): Int =
-    val graph  = grid.distances(nodes)
-    val routes = (1 to nodes.keys.max).toVector.permutations.map(0 +: _).toVector
-    shortestPath(graph, routes)
-
-  def solve2(grid: Grid, nodes: Nodes): Int =
-    val graph  = grid.distances(nodes)
-    val routes = (1 to nodes.keys.max).toVector.permutations.map(0 +: _ :+ 0).toVector
-    shortestPath(graph, routes)
-
-
-  override lazy val answer1: Int = solve1(grid, nodes)
-  override lazy val answer2: Int = solve2(grid, nodes)
+  override lazy val answer1: Int = minSteps(grid, nodes, 0 +: _)
+  override lazy val answer2: Int = minSteps(grid, nodes, 0 +: _ :+ 0)
