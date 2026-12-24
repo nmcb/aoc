@@ -28,9 +28,10 @@ ThisBuild / scalacOptions ++= Seq(
 
 ThisBuild / Compile / run / fork := true
 
-ThisBuild / Test / fork         := true
-ThisBuild / Test / testOptions  += Tests.Argument("-oD")
-ThisBuild / Test / javaOptions ++= Seq(
+ThisBuild / Test / fork              := true
+ThisBuild / Test / parallelExecution := false
+ThisBuild / Test / testOptions       += Tests.Argument("-oD")
+ThisBuild / Test / javaOptions      ++= Seq(
   "-Xmx4G",
   "-Xss1G",
   "-XX:+UseG1GC",
