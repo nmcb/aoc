@@ -24,7 +24,7 @@ object Day14 extends AoC:
       knot.toBinary.mkString("")
 
   val hashes: IndexedSeq[String] =
-    for i <- 0 until 128 yield KnotHash.compute(s"uugsqrei-$i", runs = 64).toBinaryString
+    for i <- 0 until 128 yield KnotHash.computeSalted(s"uugsqrei-$i", runs = 64).toBinaryString
 
   extension (pos: Pos)
     def adjacent: Set[Pos] =
