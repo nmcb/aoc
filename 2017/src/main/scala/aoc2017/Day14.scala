@@ -4,11 +4,12 @@ import nmcb.*
 import nmcb.pos.*
 
 import Day10.KnotHash
-import Day12.Graph
 
 import scala.annotation.tailrec
 
 object Day14 extends AoC:
+  
+  type Graph[N] = Map[N, Set[N]]
 
   extension (knot: KnotHash)
 
