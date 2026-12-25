@@ -58,16 +58,16 @@ object Day12 extends AoC:
    * How many programs are in the group that contains program ID 0?
    */
 
-  type Id       = Int
-  type Graph[N] = Map[N, Set[N]]
+  type Id    = Int
+  type Pipes = Map[Id, Set[Id]]
 
-  val graph: Graph[Id] =
+  val pipes: Pipes =
     lines
       .collect:
         case s"$node <-> $children" => node.toInt -> children.trim.split(",").map(_.trim.toInt).toSet
       .toMap
 
-  override lazy val answer1: Int = Paths.reachable(0, graph).size
+  override lazy val answer1: Int = Paths.reachable(0, pipes).size
 
   /**
    * Part 2:
@@ -87,11 +87,11 @@ object Day12 extends AoC:
    * How many groups are there in total?
    */
 
-  extension [N](graph: Graph[N])
+  extension [N](pipes: Pipes)
 
     def groups: Int =
       @tailrec
-      def loop(todo: Graph[N], result: Int = 0): Int =
+      def loop(todo: Pipes, result: Int = 0): Int =
         if todo.isEmpty then
           result
         else
@@ -99,6 +99,6 @@ object Day12 extends AoC:
           val reachable = Paths.reachable(node, todo)
           val next      = todo.removedAll(reachable)
           loop(next, result + 1)
-      loop(graph)
+      loop(pipes)
 
-  override lazy val answer2: Int = graph.groups
+  override lazy val answer2: Int = pipes.groups
