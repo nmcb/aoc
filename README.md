@@ -2,7 +2,7 @@
 
 ---
 
-![gource](images/gource.png?raw=true)
+![gource](images/gource.jpg?raw=true)
 
 ---
 
