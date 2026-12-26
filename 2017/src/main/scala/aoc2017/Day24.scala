@@ -7,7 +7,7 @@ import scala.annotation.tailrec
 object Day24 extends AoC:
 
   /**
-   * Part 2:
+   * Part 1:
    *
    * The CPU itself is a large, black building surrounded by a bottomless pit.
    * Enormous metal tubes extend outward from the side of the building at
