@@ -108,7 +108,7 @@ object Day25 extends AoC:
   type Transitions = Map[(from: State, read: Value), (write: Value, move: Move, to: State)]
 
   /**
-   * State Transition Machine:
+   * State Transition Machine from input:
    */
   val transitions: Transitions =
     Map(
@@ -229,7 +229,8 @@ object Day25 extends AoC:
   /**
    * Part 2:
    *
-   * The Turing machine, and soon the entire computer, springs back to life. A console glows dimly nearby, awaiting your command.
+   * The Turing machine, and soon the entire computer, springs back to life. A
+   * console glows dimly nearby, awaiting your command.
    *
    * > reboot printer
    * Error: That command requires priority 50. You currently have priority 0.
