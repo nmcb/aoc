@@ -101,8 +101,11 @@ case class Grid[+A](matrix: Vector[Vector[A]]):
         Vector.tabulate(sizeX, sizeY)((x, y) => matrix(sizeX - 1 - y)(x))
     Grid(rotateMatrixCW(matrix))
 
-  inline def toMap[B >: A]: Map[Pos, Set[(Pos, B)]] =
-    positions.map(p => p -> p.adjoint4.filter(within).map(n => n -> get(n))).toMap
+  inline def toMap[B >: A]: Map[Pos, B] =
+    elements.toMap
+
+  inline def toAdjointMap[B >: A](adjoint: Pos => Set[Pos]): Map[Pos, Set[(Pos, B)]] =
+    positions.map(p => p -> adjoint(p).filter(within).map(n => n -> get(n))).toMap
 
 extension [A](matrix: Vector[Vector[A]])
   
