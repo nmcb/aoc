@@ -34,6 +34,7 @@ object Day17 extends AoC:
    * x=498, y=10..13
    * x=504, y=10..13
    * y=13, x=498..504
+   *
    * Rendering clay as #, sand as ., and the water spring as +, and with x
    * increasing to the right and y increasing downward, this becomes:
    *
