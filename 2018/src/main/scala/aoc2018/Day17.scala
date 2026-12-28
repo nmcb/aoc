@@ -244,8 +244,8 @@ object Day17 extends AoC:
     Area(clay = clay, minY = clay.map(_.y).min, maxY = clay.map(_.y).max, spring = (500, 0))
   
   def solve(area: Area): Int =
-    val tiles = stream(area)
-    tiles.flowing + tiles.stopped
+    val positions = stream(area)
+    positions.flowing + positions.stopped
 
   override lazy val answer1: Int = solve(area)
 
