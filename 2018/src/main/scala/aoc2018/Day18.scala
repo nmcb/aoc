@@ -234,4 +234,5 @@ object Day18 extends AoC:
    * What will the total resource value of the lumber collection area be after
    * 1000000000 minutes?
    */
+
   override lazy val answer2: Int = find(landscape, _.next).simulate(1_000_000_000).resourceValue
