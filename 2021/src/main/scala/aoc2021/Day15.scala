@@ -11,7 +11,7 @@ object Day15 extends AoC:
 
   def solve(grid: Grid[Int]): Int =
     Paths
-      .dijkstra[Pos, Int](grid.minPos, grid.toMap)
+      .dijkstra[Pos, Int](grid.minPos, grid.toAdjointMap(_.adjoint4))
       .distanceTo(grid.maxPos)
       .getOrElse(sys.error(s"no path from ${grid.minPos} to ${grid.maxPos}"))
 
