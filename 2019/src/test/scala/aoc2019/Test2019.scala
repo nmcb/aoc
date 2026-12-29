@@ -35,7 +35,8 @@ class Test2019 extends AnyFunSuite:
   test("Day 08: Space Image Format"):
     assertResult(1920)(Day08.answer1)
     assertResult(
-      """███░░░██░░█░░█░█░░░░░██░░
+      """
+        |███░░░██░░█░░█░█░░░░░██░░
         |█░░█░█░░█░█░░█░█░░░░█░░█░
         |█░░█░█░░░░█░░█░█░░░░█░░█░
         |███░░█░░░░█░░█░█░░░░████░
