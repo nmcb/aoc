@@ -47,7 +47,7 @@ object Day12 extends AoC:
    * <x=2, y=-10, z=-7>
    * <x=4, y=-8, z=8>
    * <x=3, y=5, z=-1>
-   *      *
+   *
    * Simulating the motion of these moons would produce the following:
    *
    * After 0 steps:
@@ -126,7 +126,7 @@ object Day12 extends AoC:
    * pos=<x= 1, y=-8, z= 0>, vel=<x=-1, y= 1, z= 3>
    * pos=<x= 3, y=-6, z= 1>, vel=<x= 3, y= 2, z=-3>
    * pos=<x= 2, y= 0, z= 4>, vel=<x= 1, y=-1, z=-1>
-   *      *
+   *
    * Then, it might help to calculate the total energy in the system. The total
    * energy for a single moon is its potential energy multiplied by its kinetic
    * energy. A moon's potential energy is the sum of the absolute values of its
@@ -153,7 +153,7 @@ object Day12 extends AoC:
    * <x=5, y=5, z=10>
    * <x=2, y=-7, z=3>
    * <x=9, y=-8, z=-3>
-   *      *
+   *
    * Every ten steps of simulation for 100 steps produces:
    *
    * After 0 steps:
