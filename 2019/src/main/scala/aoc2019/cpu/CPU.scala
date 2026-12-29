@@ -2,11 +2,7 @@ package aoc2019.cpu
 
 type Value        = Long
 type Pointer      = Int
-type PointerValue = (Pointer, Value)
-
-extension (pv: PointerValue)
-  def pointer: Pointer = pv._1
-  def value: Value     = pv._2
+type PointerValue = (pointer: Pointer, value: Value)
 
 case class Mem(underlying: Map[Pointer, Value]):
   def get(p: Pointer): Value         = underlying(p)
@@ -21,11 +17,7 @@ object Mem:
   def load(s: String): Mem =
     Mem(s.split(',').map(_.toLong).toSeq *)
 
-type State = (CPU,Option[Value])
-
-extension (state: State)
-  def cpu: CPU                    = state._1
-  def outputOption: Option[Value] = state._2
+type State = (cpu: CPU, outputOption: Option[Value])
 
 case class CPU(mem: Mem, stdin: LazyList[Value] = LazyList.empty, ip: Pointer = 0, base: Pointer = 0):
 
@@ -65,10 +57,10 @@ case class CPU(mem: Mem, stdin: LazyList[Value] = LazyList.empty, ip: Pointer = 
       case 99 => None
 
   def outputs: LazyList[Value] =
-    LazyList.unfold(this)(_.executeOne.map(_.swap)).flatten
+    LazyList.unfold(this)(_.executeOne.map((cpu, oo) => (oo, cpu))).flatten
 
   def executeAll: LazyList[State] =
-    LazyList.unfold(this)(state => state.executeOne.map(next => (next,next.cpu)))
+    LazyList.unfold(this)(state => state.executeOne.map(next => (next, next.cpu)))
 
   def outputStates: LazyList[(CPU, Value)] =
     executeAll.flatMap((state, output) => output.map((state, _)))
